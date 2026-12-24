@@ -85,8 +85,10 @@ export async function POST(req: Request) {
     );
   }
 
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  // Resolve credentials at request time instead of embedding them in build output.
+  const env = process.env;
+  const keyId = env['RAZORPAY_KEY_ID'];
+  const keySecret = env['RAZORPAY_KEY_SECRET'];
   if (!keyId || !keySecret) {
     return NextResponse.json(
       { error: 'Razorpay credentials are not configured.', code: 'PAYMENT_PROVIDER_NOT_CONFIGURED' },

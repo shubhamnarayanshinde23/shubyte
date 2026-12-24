@@ -108,9 +108,12 @@ export async function POST(req: Request) {
     totalInr += Number(product.price_inr ?? 0) * item.quantity;
   }
 
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  const publicKeyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+  // Use runtime lookups so Next.js does not bake payment credentials into
+  // generated server chunks, which deployment secret scanners inspect.
+  const env = process.env;
+  const keyId = env['RAZORPAY_KEY_ID'];
+  const keySecret = env['RAZORPAY_KEY_SECRET'];
+  const publicKeyId = env['NEXT_PUBLIC_RAZORPAY_KEY_ID'];
   if (!keyId || !keySecret) {
     return NextResponse.json(
       {
