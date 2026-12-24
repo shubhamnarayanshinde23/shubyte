@@ -1,0 +1,822 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  Minus,
+  Package,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Truck,
+  User,
+  Zap,
+} from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import { FALLBACK_PRODUCTS } from '@/lib/fallback-products';
+import SiteFooter from '@/components/SiteFooter';
+import type { OrderItem, Product } from '@/lib/types';
+
+interface Props {
+  product: Product;
+  relatedProducts?: Product[];
+}
+
+type CartLine = OrderItem & {
+  variant_key?: string;
+  selected_size?: string | null;
+  selected_color?: string | null;
+};
+
+const CART_STORAGE_KEY = 'shubyte_cart_v1';
+const OPEN_CHECKOUT_KEY = 'shubyte_open_checkout_v1';
+
+const COLOR_SWATCH_MAP: Record<string, string> = {
+  black: '#18181b',
+  obsidian: '#09090b',
+  charcoal: '#27272a',
+  white: '#f4f4f5',
+  silver: '#cbd5e1',
+  titanium: '#94a3b8',
+  slate: '#475569',
+  indigo: '#6366f1',
+  navy: '#1e3a8a',
+  blue: '#3b82f6',
+  emerald: '#10b981',
+  green: '#22c55e',
+  red: '#ef4444',
+  crimson: '#e11d48',
+  amber: '#f59e0b',
+  gold: '#eab308',
+  beige: '#d6c7b2',
+};
+
+function readCart(): CartLine[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as CartLine[]) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeCart(items: CartLine[]) {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+  window.dispatchEvent(new CustomEvent('shubyte:cart-updated', { detail: items }));
+}
+
+function parseOptionList(raw: unknown): string[] {
+  if (Array.isArray(raw)) {
+    return raw.map((v) => String(v).trim()).filter(Boolean);
+  }
+  if (typeof raw === 'string') {
+    return raw
+      .split(/[,|/]/g)
+      .map((v) => v.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function buildVariantKey(productId: string, size: string | null, color: string | null) {
+  return `${productId}::${size ?? 'default'}::${color ?? 'default'}`;
+}
+
+function resolveSwatchColor(label: string): string | null {
+  const key = label.trim().toLowerCase();
+  if (COLOR_SWATCH_MAP[key]) return COLOR_SWATCH_MAP[key];
+  for (const [token, hex] of Object.entries(COLOR_SWATCH_MAP)) {
+    if (key.includes(token)) return hex;
+  }
+  return null;
+}
+
+function formatAttributeValue(value: unknown): string {
+  if (Array.isArray(value)) return value.map((v) => String(v)).join(', ');
+  if (value !== null && typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
+export default function ProductDetailClient({ product, relatedProducts }: Props) {
+  const router = useRouter();
+  const supabase = useMemo(() => createClient(), []);
+  const images = useMemo(
+    () => (Array.isArray(product.images) ? product.images.filter(Boolean) : []),
+    [product.images]
+  );
+
+  const attrs = useMemo(
+    () => (product.attributes as Record<string, unknown> | null | undefined) ?? {},
+    [product.attributes]
+  );
+
+  const sizeOptions = useMemo(() => {
+    const raw = attrs.sizes ?? attrs.size ?? attrs.available_sizes;
+    return Array.from(new Set(parseOptionList(raw)));
+  }, [attrs]);
+
+  const colorOptions = useMemo(() => {
+    const raw = attrs.colors ?? attrs.color ?? attrs.colours ?? attrs.colour ?? attrs.finish;
+    return Array.from(new Set(parseOptionList(raw)));
+  }, [attrs]);
+
+  const [selectedSize, setSelectedSize] = useState<string | null>(sizeOptions[0] ?? null);
+  const [selectedColor, setSelectedColor] = useState<string | null>(colorOptions[0] ?? null);
+
+  const activeSelectedSize = sizeOptions.includes(selectedSize ?? '')
+    ? selectedSize
+    : sizeOptions[0] ?? null;
+  const activeSelectedColor = colorOptions.includes(selectedColor ?? '')
+    ? selectedColor
+    : colorOptions[0] ?? null;
+
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [addedFeedback, setAddedFeedback] = useState(false);
+  const [buyingNow, setBuyingNow] = useState(false);
+  const [cartItems, setCartItems] = useState<CartLine[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setCartItems(readCart()), 0);
+
+    const handleCartUpdated = (event: Event) => {
+      const custom = event as CustomEvent<CartLine[]>;
+      if (Array.isArray(custom.detail)) {
+        setCartItems(custom.detail);
+      } else {
+        setCartItems(readCart());
+      }
+    };
+
+    window.addEventListener('shubyte:cart-updated', handleCartUpdated);
+    return () => window.removeEventListener('shubyte:cart-updated', handleCartUpdated);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    const refreshRole = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!active) return;
+
+      if (!user) {
+        setIsSignedIn(false);
+        setIsAdmin(false);
+        return;
+      }
+
+      setIsSignedIn(true);
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (active) {
+        setIsAdmin(profile?.role === 'admin');
+      }
+    };
+
+    refreshRole();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(() => {
+      refreshRole();
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [supabase]);
+
+  const relatedItems = useMemo(() => {
+    const pool =
+      relatedProducts && relatedProducts.length > 0
+        ? relatedProducts
+        : FALLBACK_PRODUCTS;
+
+    return pool
+      .filter(
+        (item) =>
+          item.id !== product.id &&
+          item.is_active &&
+          item.category === product.category
+      )
+      .slice(0, 3);
+  }, [relatedProducts, product.id, product.category]);
+
+  const cartCount = useMemo(
+    () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
+    [cartItems]
+  );
+
+  const activeVariantKey = buildVariantKey(product.id, activeSelectedSize, activeSelectedColor);
+
+  const matchingCartLine = useMemo(
+    () =>
+      cartItems.find(
+        (item) =>
+          (item.variant_key ??
+            buildVariantKey(
+              item.product_id,
+              item.selected_size ?? null,
+              item.selected_color ?? null
+            )) === activeVariantKey
+      ),
+    [cartItems, activeVariantKey]
+  );
+
+  const qtyInBagForVariant = matchingCartLine?.quantity ?? 0;
+
+  const maxQty = Math.max(1, product.stock);
+  const outOfStock = product.stock <= 0;
+
+  const discountPct =
+    product.compare_at_inr && product.compare_at_inr > product.price_inr
+      ? Math.round(
+          ((product.compare_at_inr - product.price_inr) /
+            product.compare_at_inr) *
+            100
+        )
+      : null;
+
+  const attributeEntries = Object.entries(attrs).filter(
+    ([key, val]) =>
+      !['sizes', 'size', 'available_sizes', 'colors', 'color', 'colours', 'colour'].includes(
+        key.toLowerCase()
+      ) &&
+      val !== null &&
+      val !== undefined &&
+      String(val).trim() !== ''
+  );
+
+  const lineTotalInr = product.price_inr * quantity;
+
+  const variantSuffix = [activeSelectedSize, activeSelectedColor].filter(Boolean).join(' · ');
+  const displayTitle = variantSuffix ? `${product.title} (${variantSuffix})` : product.title;
+
+  const upsertCartWithSelection = (mode: 'add' | 'set'): CartLine[] => {
+    const current = [...readCart()];
+    const existingIdx = current.findIndex(
+      (item) =>
+        (item.variant_key ??
+          buildVariantKey(
+            item.product_id,
+            item.selected_size ?? null,
+            item.selected_color ?? null
+          )) === activeVariantKey
+    );
+
+    const nextLine: CartLine = {
+      product_id: product.id,
+      title: displayTitle,
+      price_inr: product.price_inr,
+      quantity:
+        existingIdx >= 0 && mode === 'add'
+          ? Math.min(maxQty, current[existingIdx].quantity + quantity)
+          : Math.min(maxQty, quantity),
+      image: images[activeImageIdx] ?? images[0],
+      variant_key: activeVariantKey,
+      selected_size: activeSelectedSize,
+      selected_color: activeSelectedColor,
+    };
+
+    if (existingIdx >= 0) {
+      current[existingIdx] = nextLine;
+    } else {
+      current.push(nextLine);
+    }
+
+    writeCart(current);
+    setCartItems(current);
+    return current;
+  };
+
+  const handleAddOrUpdateBag = () => {
+    if (outOfStock) return;
+    upsertCartWithSelection(qtyInBagForVariant > 0 ? 'set' : 'add');
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 1800);
+  };
+
+  const handleBuyNow = () => {
+    if (outOfStock || buyingNow) return;
+    setBuyingNow(true);
+    upsertCartWithSelection('set');
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(OPEN_CHECKOUT_KEY, '1');
+    }
+    router.push('/?checkout=1');
+  };
+
+  const bagCtaLabel = outOfStock
+    ? 'Sold Out'
+    : addedFeedback
+      ? qtyInBagForVariant > 0
+        ? 'Bag Updated'
+        : 'Added to Bag'
+      : qtyInBagForVariant > 0
+        ? quantity === qtyInBagForVariant
+          ? `In Bag (${qtyInBagForVariant})`
+          : `Update Bag · ${quantity}`
+        : 'Add to Bag';
+
+  return (
+    <div className="relative min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30 selection:text-indigo-200">
+      {/* Ambient Radial Mesh */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 -z-0 h-[480px] bg-[radial-gradient(ellipse_65%_50%_at_50%_-10%,rgba(99,102,241,0.22),rgba(16,185,129,0.06)_45%,transparent_75%)]"
+      />
+
+      {/* Sticky Glass Header */}
+      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-zinc-950/75 backdrop-blur-2xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3.5">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/15 text-indigo-300 shadow-[0_0_24px_rgba(99,102,241,0.25)]">
+                <Zap className="h-4 w-4" />
+              </span>
+              <span className="text-lg font-bold tracking-tight">
+                Shu<span className="text-indigo-400">byte</span>
+              </span>
+            </Link>
+            <span className="hidden text-zinc-700 sm:inline">/</span>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Catalog
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/orders"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+            >
+              <Package className="h-3.5 w-3.5 text-indigo-400" />
+              <span className="hidden sm:inline">My Orders</span>
+            </Link>
+            <Link
+              href={isSignedIn ? '/profile' : '/login?next=/profile'}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+            >
+              <User className="h-3.5 w-3.5 text-indigo-400" />
+              <span className="hidden sm:inline">{isSignedIn ? 'Profile' : 'Sign In'}</span>
+            </Link>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3.5 py-1.5 text-xs font-medium text-indigo-200 transition hover:border-indigo-300/50 hover:bg-indigo-500/25 hover:text-white"
+              >
+                Admin
+              </Link>
+            )}
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-indigo-100"
+            >
+              <ShoppingBag className="h-3.5 w-3.5" />
+              <span>Bag</span>
+              <span className="rounded-full bg-zinc-950 px-1.5 py-0.5 font-mono text-[10px] text-white tabular-nums">
+                {cartCount}
+              </span>
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="relative z-10 mx-auto max-w-7xl px-6 py-10 pb-20">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+          {/* Image Gallery */}
+          <section className="space-y-4 lg:col-span-6">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/[0.08] bg-zinc-900/60 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
+              {images[activeImageIdx] ? (
+                <img
+                  src={images[activeImageIdx]}
+                  alt={`${product.title} — view ${activeImageIdx + 1}`}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-sm text-zinc-500">
+                  No product image available
+                </div>
+              )}
+
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-transparent to-transparent" />
+
+              <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
+                {product.is_featured && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/30 bg-zinc-950/80 px-3 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Spotlight
+                  </span>
+                )}
+                {discountPct && (
+                  <span className="rounded-full bg-emerald-400 px-2.5 py-1 font-mono text-[11px] font-bold text-zinc-950 tabular-nums">
+                    -{discountPct}%
+                  </span>
+                )}
+              </div>
+
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] text-zinc-300">
+                <span className="rounded-full border border-white/10 bg-zinc-950/75 px-3 py-1 font-mono backdrop-blur">
+                  {product.slug}
+                </span>
+                {images.length > 0 && (
+                  <span className="rounded-full border border-white/10 bg-zinc-950/75 px-2.5 py-1 font-mono tabular-nums backdrop-blur">
+                    {activeImageIdx + 1} / {images.length}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {images.length > 1 && (
+              <div className="flex flex-wrap gap-3">
+                {images.map((url, idx) => {
+                  const selected = idx === activeImageIdx;
+                  return (
+                    <button
+                      key={`${url}-${idx}`}
+                      type="button"
+                      onClick={() => setActiveImageIdx(idx)}
+                      aria-label={`Select image ${idx + 1}`}
+                      className={`h-20 w-20 overflow-hidden rounded-2xl border transition ${
+                        selected
+                          ? 'border-indigo-400 ring-2 ring-indigo-500/40'
+                          : 'border-white/10 opacity-65 hover:border-white/25 hover:opacity-100'
+                      }`}
+                    >
+                      <img src={url} alt="" className="h-full w-full object-cover" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Product Info, Variants & Actions */}
+          <section className="space-y-6 lg:col-span-6">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 font-medium capitalize text-indigo-200">
+                {product.category}
+              </span>
+              {product.subcategory && (
+                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-zinc-300">
+                  {product.subcategory}
+                </span>
+              )}
+              <span
+                className={`rounded-full border px-3 py-1 font-mono text-[11px] font-medium tabular-nums ${
+                  outOfStock
+                    ? 'border-rose-400/30 bg-rose-500/15 text-rose-200'
+                    : 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
+                }`}
+              >
+                {outOfStock ? 'OUT OF STOCK' : `${product.stock} UNITS READY`}
+              </span>
+            </div>
+
+            <div>
+              <h1 className="text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+                {product.title}
+              </h1>
+
+              <div className="mt-4 flex flex-wrap items-baseline justify-between gap-4 rounded-2xl border border-white/[0.08] bg-zinc-900/50 px-5 py-4 backdrop-blur">
+                <div className="flex flex-wrap items-baseline gap-3">
+                  <span className="font-mono text-3xl font-bold text-white tabular-nums">
+                    ₹{product.price_inr.toLocaleString('en-IN')}
+                  </span>
+                  {product.compare_at_inr && product.compare_at_inr > product.price_inr && (
+                    <span className="font-mono text-sm text-zinc-500 line-through tabular-nums">
+                      ₹{product.compare_at_inr.toLocaleString('en-IN')}
+                    </span>
+                  )}
+                  {discountPct && (
+                    <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-emerald-300 tabular-nums">
+                      Save {discountPct}%
+                    </span>
+                  )}
+                </div>
+
+                <div className="text-right">
+                  <div className="text-[10px] uppercase tracking-wider text-zinc-500">
+                    Selection Total
+                  </div>
+                  <div className="font-mono text-sm font-semibold text-indigo-300 tabular-nums">
+                    ₹{lineTotalInr.toLocaleString('en-IN')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {product.description && (
+              <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
+                {product.description}
+              </p>
+            )}
+
+            {/* Color & Size Variant Selectors */}
+            {(colorOptions.length > 0 || sizeOptions.length > 0) && (
+              <div className="space-y-4 rounded-3xl border border-white/[0.08] bg-zinc-900/45 p-5 backdrop-blur">
+                {colorOptions.length > 0 && (
+                  <div>
+                    <div className="mb-2.5 flex items-center justify-between text-xs">
+                      <span className="font-medium text-zinc-400">Color</span>
+                      <span className="font-mono text-zinc-200">{activeSelectedColor}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {colorOptions.map((color) => {
+                        const active = activeSelectedColor === color;
+                        const swatch = resolveSwatchColor(color);
+                        return (
+                          <button
+                            key={color}
+                            type="button"
+                            onClick={() => setSelectedColor(color)}
+                            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
+                              active
+                                ? 'border-indigo-400 bg-indigo-500/15 text-white ring-1 ring-indigo-400/40'
+                                : 'border-white/10 bg-zinc-950/75 text-zinc-300 hover:border-white/25 hover:text-white'
+                            }`}
+                          >
+                            {swatch && (
+                              <span
+                                className="h-3.5 w-3.5 rounded-full border border-white/25"
+                                style={{ backgroundColor: swatch }}
+                              />
+                            )}
+                            {color}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {sizeOptions.length > 0 && (
+                  <div>
+                    <div className="mb-2.5 flex items-center justify-between text-xs">
+                      <span className="font-medium text-zinc-400">Size</span>
+                      <span className="font-mono text-zinc-200">{activeSelectedSize}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {sizeOptions.map((size) => {
+                        const active = activeSelectedSize === size;
+                        return (
+                          <button
+                            key={size}
+                            type="button"
+                            onClick={() => setSelectedSize(size)}
+                            className={`min-w-[3.25rem] rounded-xl border px-3.5 py-2 font-mono text-xs font-semibold transition ${
+                              active
+                                ? 'border-indigo-400 bg-indigo-500/15 text-white ring-1 ring-indigo-400/40'
+                                : 'border-white/10 bg-zinc-950/75 text-zinc-300 hover:border-white/25 hover:text-white'
+                            }`}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Quantity + Cart-Aware Bag CTA + Direct Buy Now */}
+            <div className="space-y-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center rounded-2xl border border-white/10 bg-zinc-900/70 p-1">
+                  <button
+                    type="button"
+                    disabled={outOfStock || quantity <= 1}
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    aria-label="Decrease quantity"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-300 transition hover:bg-white/10 disabled:opacity-40"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="w-11 text-center font-mono text-sm font-semibold tabular-nums">
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={outOfStock || quantity >= maxQty}
+                    onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                    aria-label="Increase quantity"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-300 transition hover:bg-white/10 disabled:opacity-40"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={outOfStock}
+                  onClick={handleAddOrUpdateBag}
+                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border px-5 py-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                    qtyInBagForVariant > 0
+                      ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                      : 'border-white/15 bg-white/[0.06] text-white hover:border-white/30 hover:bg-white/[0.12]'
+                  }`}
+                >
+                  {addedFeedback || qtyInBagForVariant > 0 ? (
+                    <Check className="h-4 w-4" />
+                  ) : (
+                    <ShoppingBag className="h-4 w-4" />
+                  )}
+                  {bagCtaLabel}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                disabled={outOfStock || buyingNow}
+                onClick={handleBuyNow}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-500 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_28px_rgba(99,102,241,0.35)] transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Zap className="h-4 w-4" />
+                {outOfStock
+                  ? 'Sold Out'
+                  : buyingNow
+                    ? 'Opening Checkout...'
+                    : `Buy Now · ₹${lineTotalInr.toLocaleString('en-IN')}`}
+              </button>
+
+              {qtyInBagForVariant > 0 && (
+                <div className="flex items-center justify-between px-1 text-xs text-zinc-400">
+                  <span>
+                    {qtyInBagForVariant} already in bag
+                    {variantSuffix ? ` for ${variantSuffix}` : ''}.
+                  </span>
+                  <Link href="/" className="font-medium text-indigo-300 hover:underline">
+                    Review Bag &amp; Checkout →
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {attributeEntries.length > 0 && (
+              <div className="rounded-3xl border border-white/[0.08] bg-zinc-900/45 p-5 backdrop-blur">
+                <h2 className="mb-3.5 text-xs font-semibold uppercase tracking-widest text-zinc-400">
+                  Specifications &amp; Telemetry
+                </h2>
+                <dl className="grid gap-3 sm:grid-cols-2">
+                  {attributeEntries.map(([key, value]) => (
+                    <div
+                      key={key}
+                      className="rounded-2xl border border-white/[0.06] bg-zinc-950/75 px-4 py-3"
+                    >
+                      <dt className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                        {key.replace(/_/g, ' ')}
+                      </dt>
+                      <dd className="mt-1 text-sm font-medium text-zinc-100">
+                        {formatAttributeValue(value)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-zinc-900/35 p-4 text-xs text-zinc-300">
+                <Truck className="h-4 w-4 shrink-0 text-indigo-400" />
+                <span>Realtime dispatch &amp; courier tracking on /orders</span>
+              </div>
+              <div className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-zinc-900/35 p-4 text-xs text-zinc-300">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+                <span>Atomic stock reservation &amp; verified INR pricing</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Related Products by Category */}
+        {relatedItems.length > 0 && (
+          <section className="mt-16 border-t border-white/[0.08] pt-12">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-widest text-indigo-300">
+                  More in {product.category}
+                </p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
+                  Related products
+                </h2>
+              </div>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-white"
+              >
+                Browse full catalog
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedItems.map((item) => {
+                const thumb = item.images?.[0];
+                const itemDiscount =
+                  item.compare_at_inr && item.compare_at_inr > item.price_inr
+                    ? Math.round(
+                        ((item.compare_at_inr - item.price_inr) /
+                          item.compare_at_inr) *
+                          100
+                      )
+                    : null;
+
+                return (
+                  <Link
+                    key={item.id}
+                    href={`/products/${item.slug}`}
+                    className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-white/[0.08] bg-zinc-900/45 transition duration-300 hover:-translate-y-0.5 hover:border-indigo-400/35 hover:bg-zinc-900/75"
+                  >
+                    <div>
+                      <div className="relative aspect-[4/3] overflow-hidden bg-zinc-900">
+                        {thumb ? (
+                          <img
+                            src={thumb}
+                            alt={item.title}
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-xs text-zinc-500">
+                            No image
+                          </div>
+                        )}
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-transparent to-transparent" />
+                        <div className="absolute left-3.5 top-3.5 flex items-center gap-1.5">
+                          {itemDiscount && (
+                            <span className="rounded-full bg-emerald-400 px-2.5 py-0.5 font-mono text-[11px] font-bold text-zinc-950 tabular-nums">
+                              -{itemDiscount}%
+                            </span>
+                          )}
+                          {item.is_featured && (
+                            <span className="rounded-full border border-white/15 bg-zinc-950/80 px-2.5 py-0.5 text-[11px] font-medium text-amber-300 backdrop-blur">
+                              Featured
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="p-5 pb-2">
+                        <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-zinc-400">
+                          <span>{item.subcategory || item.category}</span>
+                          <span className="font-mono text-zinc-500 tabular-nums">
+                            {item.stock > 0 ? `${item.stock} left` : 'Sold out'}
+                          </span>
+                        </div>
+                        <h3 className="mt-1.5 line-clamp-1 text-base font-semibold text-white group-hover:text-indigo-200">
+                          {item.title}
+                        </h3>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-white/[0.06] px-5 py-3.5">
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-mono text-base font-bold text-white tabular-nums">
+                          ₹{item.price_inr.toLocaleString('en-IN')}
+                        </span>
+                        {item.compare_at_inr && item.compare_at_inr > item.price_inr && (
+                          <span className="font-mono text-xs text-zinc-500 line-through tabular-nums">
+                            ₹{item.compare_at_inr.toLocaleString('en-IN')}
+                          </span>
+                        )}
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo-300 group-hover:text-indigo-200">
+                        View
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}
