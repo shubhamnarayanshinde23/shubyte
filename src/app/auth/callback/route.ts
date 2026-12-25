@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getSiteOrigin } from '@/lib/site-url';
+import { getSafeNextPath } from '@/lib/safe-next-path';
 
 export async function GET(request: Request) {
   const { searchParams, origin: requestOrigin } = new URL(request.url);
   const origin = getSiteOrigin(requestOrigin);
   const code = searchParams.get('code');
-  const rawNext = searchParams.get('next') || '/';
-  const nextPath = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
+  const nextPath = getSafeNextPath(searchParams.get('next'));
 
   if (code) {
     const supabase = await createClient();

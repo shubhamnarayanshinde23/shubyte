@@ -21,6 +21,7 @@ type RazorpayWebhookPayload = {
         id?: string;
         amount?: number;
         amount_paid?: number;
+        currency?: string;
         status?: string;
         notes?: Record<string, string | undefined>;
       };
@@ -75,6 +76,35 @@ function appendAuditNote(existing: string | null | undefined, entry: string): st
   return parts.join(' | ').slice(0, 500);
 }
 
+async function readWebhookBody(req: Request, maxBytes: number): Promise<string | null> {
+  const declaredLength = Number(req.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) return null;
+  if (!req.body) return '';
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(body);
+}
+
 export async function POST(req: Request) {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
   if (!webhookSecret) {
@@ -85,7 +115,13 @@ export async function POST(req: Request) {
   }
 
   const signature = req.headers.get('x-razorpay-signature');
-  const rawBody = await req.text();
+  const rawBody = await readWebhookBody(req, 256 * 1024);
+  if (rawBody === null) {
+    return NextResponse.json(
+      { error: 'Webhook payload is too large', code: 'WEBHOOK_PAYLOAD_TOO_LARGE' },
+      { status: 413 }
+    );
+  }
 
   if (!verifyWebhookSignature(rawBody, signature, webhookSecret)) {
     return NextResponse.json(
@@ -134,12 +170,13 @@ export async function POST(req: Request) {
     status: string;
     notes: string | null;
     items: unknown;
+    total_inr: number;
   } | null = null;
 
   if (providerPaymentId) {
     const byPayment = await supabase
       .from('orders')
-      .select('id, order_code, status, notes, items')
+      .select('id, order_code, status, notes, items, total_inr')
       .eq('provider_payment_id', providerPaymentId)
       .maybeSingle();
 
@@ -151,7 +188,7 @@ export async function POST(req: Request) {
   if (!orderRow && providerOrderId) {
     const byOrder = await supabase
       .from('orders')
-      .select('id, order_code, status, notes, items')
+      .select('id, order_code, status, notes, items, total_inr')
       .eq('provider_order_id', providerOrderId)
       .maybeSingle();
 
@@ -164,7 +201,7 @@ export async function POST(req: Request) {
     const needle = providerOrderId ?? providerPaymentId!;
     const byNotes = await supabase
       .from('orders')
-      .select('id, order_code, status, notes, items')
+      .select('id, order_code, status, notes, items, total_inr')
       .ilike('notes', `%${needle}%`)
       .maybeSingle();
 
@@ -189,6 +226,20 @@ export async function POST(req: Request) {
   }
 
   if (event === 'payment.captured' || event === 'order.paid') {
+    const expectedAmount = Math.round(Number(orderRow.total_inr) * 100);
+    const eventAmount = paymentEntity?.amount ?? orderEntity?.amount_paid ?? orderEntity?.amount;
+    const eventCurrency = paymentEntity?.currency ?? orderEntity?.currency;
+    if (
+      !Number.isFinite(expectedAmount) ||
+      (eventAmount !== undefined && Number(eventAmount) !== expectedAmount) ||
+      (eventCurrency !== undefined && eventCurrency !== 'INR')
+    ) {
+      return NextResponse.json(
+        { error: 'Webhook payment does not match the recorded order.', code: 'WEBHOOK_PAYMENT_MISMATCH' },
+        { status: 409 }
+      );
+    }
+
     const alreadySettled =
       orderRow.status === 'confirmed' ||
       orderRow.status === 'packed' ||
@@ -276,6 +327,18 @@ export async function POST(req: Request) {
   }
 
   if (event === 'refund.processed') {
+    const expectedRefundAmount = Math.round(Number(orderRow.total_inr) * 100);
+    if (
+      !refundEntity ||
+      !Number.isFinite(expectedRefundAmount) ||
+      Number(refundEntity.amount) !== expectedRefundAmount
+    ) {
+      return NextResponse.json(
+        { received: true, reconciled: false, reason: 'partial_or_unverified_refund' },
+        { status: 200 }
+      );
+    }
+
     const alreadyCancelled = orderRow.status === 'cancelled';
 
     if (!alreadyCancelled && Array.isArray(orderRow.items)) {

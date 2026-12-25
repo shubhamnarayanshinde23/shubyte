@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Mail, KeyRound, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getSiteOrigin } from '@/lib/site-url';
+import { getSafeNextPath } from '@/lib/safe-next-path';
 
 function GoogleIcon() {
   return (
@@ -34,7 +35,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawNext = searchParams.get('next') || '/';
-  const nextPath = rawNext.startsWith('/') ? rawNext : '/';
+  const nextPath = getSafeNextPath(rawNext);
 
   const supabase = useMemo(() => createClient(), []);
   const [step, setStep] = useState<'email' | 'otp'>('email');
