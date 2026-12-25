@@ -6,12 +6,12 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowRight,
+  BadgeCheck,
   Check,
   CircleAlert,
   CreditCard,
   LockKeyhole,
   PackageCheck,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import {
@@ -219,7 +219,7 @@ export default function CheckoutPayPage() {
 
   if (!loaded) {
     return (
-      <main className="min-h-[100svh] bg-[#f5f6fa] px-5 py-10 text-slate-900 sm:px-8">
+      <main className="min-h-[100svh] bg-[#f7f7f5] px-5 py-10 text-neutral-950 sm:px-8">
         <div className="mx-auto max-w-5xl animate-pulse space-y-8">
           <div className="h-10 w-36 rounded-xl bg-slate-200" />
           <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -233,9 +233,9 @@ export default function CheckoutPayPage() {
 
   if (!draft) {
     return (
-      <main className="relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#f5f6fa] px-5 py-12 text-slate-900">
+      <main className="relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#f7f7f5] px-5 py-12 text-neutral-950">
         <div aria-hidden="true" className="absolute -left-28 -top-32 -z-10 h-96 w-96 rounded-full bg-indigo-200/50 blur-3xl" />
-        <div className="w-full max-w-lg rounded-[2rem] border border-white bg-white/90 p-8 text-center shadow-[0_24px_80px_rgba(15,23,42,0.10)] sm:p-10">
+        <div className="w-full max-w-lg rounded-[2rem] border border-neutral-200/80 bg-white p-8 text-center shadow-[0_24px_80px_rgba(15,23,42,0.08)] sm:p-10">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
             <CircleAlert className="h-7 w-7" />
           </div>
@@ -260,50 +260,50 @@ export default function CheckoutPayPage() {
   }
 
   return (
-    <main className="relative isolate min-h-[100svh] overflow-hidden bg-[#f5f6fa] px-4 py-5 text-slate-900 sm:px-8 sm:py-10">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-36 -top-48 -z-10 h-[34rem] w-[34rem] rounded-full bg-indigo-200/50 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-56 -left-40 -z-10 h-[30rem] w-[30rem] rounded-full bg-cyan-100/70 blur-3xl" />
+    <main className="relative isolate min-h-[100svh] overflow-hidden bg-[#f7f7f5] px-4 py-5 text-neutral-950 sm:px-8 sm:py-10">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-36 -top-48 -z-10 h-[34rem] w-[34rem] rounded-full bg-indigo-100/70 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-56 -left-40 -z-10 h-[30rem] w-[30rem] rounded-full bg-amber-100/70 blur-3xl" />
 
       <div className="mx-auto max-w-6xl pb-28 sm:pb-10">
         <header className="mb-6 flex items-center justify-between sm:mb-10">
           <Link href="/" className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-white shadow-lg shadow-slate-900/15">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-950 text-white shadow-lg shadow-neutral-900/15">
               <Sparkles className="h-5 w-5" />
             </span>
             <span className="text-lg font-bold tracking-tight">shubyte<span className="text-indigo-600">.</span></span>
           </Link>
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow-sm">
-            <LockKeyhole className="h-3.5 w-3.5" /> Secure checkout
+          <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/80 px-3.5 py-2 text-xs font-semibold text-neutral-700 shadow-sm">
+            <LockKeyhole className="h-3.5 w-3.5 text-emerald-600" /> Secure checkout
           </div>
         </header>
 
-        <div className="mb-6 flex items-center justify-between gap-1 text-[10px] font-semibold sm:mb-8 sm:justify-start sm:gap-3 sm:text-sm">
-          <span className="flex items-center gap-2 text-slate-400"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><Check className="h-4 w-4" /></span>Bag</span>
-          <span className="h-px w-8 bg-emerald-300 sm:w-14" />
-          <span className="flex items-center gap-2 text-slate-400"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><Check className="h-4 w-4" /></span>Delivery</span>
-          <span className="h-px w-8 bg-indigo-200 sm:w-14" />
-          <span className="flex items-center gap-2 text-indigo-700"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-600 text-white shadow-md shadow-indigo-600/25">3</span>Payment</span>
+        <div className="mb-7 flex items-center gap-2 text-[10px] font-semibold sm:mb-10 sm:gap-3 sm:text-xs">
+          <span className="flex items-center gap-2 text-neutral-400"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><Check className="h-4 w-4" /></span>Bag</span>
+          <span className="h-px min-w-5 flex-1 bg-neutral-200 sm:max-w-16" />
+          <span className="flex items-center gap-2 text-neutral-400"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><Check className="h-4 w-4" /></span>Delivery</span>
+          <span className="h-px min-w-5 flex-1 bg-neutral-200 sm:max-w-16" />
+          <span className="flex items-center gap-2 text-neutral-950"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-950 text-white">3</span>Payment</span>
         </div>
 
         <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-8">
-          <section className="min-w-0 rounded-[1.5rem] border border-white bg-white/90 p-4 shadow-[0_24px_80px_rgba(15,23,42,0.07)] sm:rounded-[1.75rem] sm:p-7 lg:p-9">
+          <section className="min-w-0 rounded-[1.5rem] border border-neutral-200/80 bg-white p-4 shadow-[0_20px_60px_rgba(24,24,27,0.055)] sm:rounded-[1.75rem] sm:p-7 lg:p-9">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-bold tracking-[0.2em] text-indigo-600 uppercase">Almost yours</p>
-                <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Review &amp; pay</h1>
-                <p className="mt-2 max-w-lg text-sm leading-6 text-slate-500">Your order is ready. Confirm the details below, then choose a secure payment method.</p>
+                <p className="text-[11px] font-bold tracking-[0.18em] text-indigo-600 uppercase">One last step</p>
+                <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Review your order</h1>
+                <p className="mt-2 max-w-lg text-sm leading-6 text-neutral-500">Does everything look right? You’ll finish with a secure payment in just a moment.</p>
               </div>
               <button
                 type="button"
                 onClick={() => router.push('/?checkout=1')}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 py-2 text-[11px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-xs"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-2 text-[11px] font-semibold text-neutral-600 transition hover:border-neutral-400 hover:bg-neutral-50 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-xs"
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Edit details
               </button>
             </div>
 
-            <div className="mt-6 flex min-w-0 items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5 sm:mt-8 sm:gap-4 sm:p-5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm"><PackageCheck className="h-5 w-5" /></span>
+            <div className="mt-6 flex min-w-0 items-start gap-3 rounded-2xl border border-neutral-200/70 bg-[#f8f8f6] p-3.5 sm:mt-8 sm:gap-4 sm:p-5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-neutral-950 shadow-sm ring-1 ring-neutral-200/70"><PackageCheck className="h-5 w-5" /></span>
               <div className="min-w-0">
                 <p className="break-words text-sm font-semibold text-slate-900">Delivering to {draft.customer_name || 'Customer'}</p>
                 <p className="mt-1 break-words text-sm leading-5 text-slate-500">{draft.shipping_address}{draft.city ? `, ${draft.city}` : ''}{draft.pincode ? ` · ${draft.pincode}` : ''}</p>
@@ -319,11 +319,11 @@ export default function CheckoutPayPage() {
                 </div>
                 <Link href="/" className="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Continue shopping</Link>
               </div>
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-neutral-100">
                 {draft.items.map((item, idx) => (
                   <li key={`${item.product_id}-${item.size ?? ''}-${item.color ?? ''}-${idx}`} className="flex items-center justify-between gap-2 py-4 first:pt-1 last:pb-1 sm:gap-4">
                     <div className="flex min-w-0 items-center gap-3.5">
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-50 to-slate-100 text-sm font-bold text-indigo-600">{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-neutral-100 to-indigo-50 text-sm font-bold text-neutral-500">{String(idx + 1).padStart(2, '0')}</span>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-slate-800">{item.title || item.product_id}</p>
                         <p className="mt-1 text-xs text-slate-400">Qty {item.quantity}{item.size ? ` · ${item.size}` : ''}{item.color ? ` · ${item.color}` : ''}</p>
@@ -335,7 +335,7 @@ export default function CheckoutPayPage() {
               </ul>
             </div>
 
-            <div className="mt-6 rounded-2xl bg-slate-950 p-4 text-white sm:mt-8 sm:p-5 sm:flex sm:items-center sm:justify-between sm:gap-4">
+            <div className="mt-6 rounded-2xl bg-neutral-950 p-4 text-white sm:mt-8 sm:p-5 sm:flex sm:items-center sm:justify-between sm:gap-4">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-indigo-200"><CreditCard className="h-5 w-5" /></span>
                 <div>
@@ -349,7 +349,7 @@ export default function CheckoutPayPage() {
             </div>
           </section>
 
-          <aside className="rounded-[1.5rem] border border-white bg-white/95 p-4 shadow-[0_24px_80px_rgba(15,23,42,0.09)] sm:rounded-[1.75rem] sm:p-6 lg:sticky lg:top-8">
+          <aside className="rounded-[1.5rem] border border-neutral-200/80 bg-white p-4 shadow-[0_20px_60px_rgba(24,24,27,0.055)] sm:rounded-[1.75rem] sm:p-6 lg:sticky lg:top-8">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold tracking-tight">Order total</h2>
               <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-indigo-700 uppercase">{draft.items.length} items</span>
@@ -360,7 +360,7 @@ export default function CheckoutPayPage() {
             <div className="my-5 border-t border-dashed border-slate-200" />
             <div className="flex items-end justify-between gap-3">
               <div><p className="text-sm font-semibold text-slate-700">Payable now</p><p className="mt-1 text-xs text-slate-400">Based on current item prices</p></div>
-              <span className="text-3xl font-bold tracking-tight">₹{estimatedTotal.toLocaleString('en-IN')}</span>
+              <span className="text-3xl font-semibold tracking-[-0.04em] tabular-nums">₹{estimatedTotal.toLocaleString('en-IN')}</span>
             </div>
 
             {error && (
@@ -373,14 +373,14 @@ export default function CheckoutPayPage() {
               type="button"
               disabled={submitting}
               onClick={handlePayWithRazorpay}
-              className="group mt-6 hidden w-full items-center justify-between rounded-2xl bg-indigo-600 px-5 py-4 text-left text-white shadow-[0_12px_28px_rgba(79,70,229,0.25)] transition hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-[0_16px_34px_rgba(79,70,229,0.32)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:translate-y-0 disabled:cursor-wait disabled:opacity-70 lg:flex"
+              className="group mt-6 hidden w-full items-center justify-between rounded-2xl bg-indigo-600 px-5 py-4 text-left text-white shadow-[0_12px_28px_rgba(79,70,229,0.2)] transition hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-[0_16px_34px_rgba(79,70,229,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:translate-y-0 disabled:cursor-wait disabled:opacity-70 lg:flex"
             >
               <span><span className="block text-sm font-bold">{submitting ? 'Connecting to Razorpay…' : 'Continue to payment'}</span><span className="mt-1 block text-xs font-medium text-indigo-100">₹{estimatedTotal.toLocaleString('en-IN')} · encrypted &amp; secure</span></span>
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 transition group-hover:bg-white/20"><ArrowRight className="h-5 w-5" /></span>
             </button>
 
-            <div className="mt-5 flex items-start gap-2.5 text-[11px] leading-5 text-slate-400">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+            <div className="mt-5 flex items-start gap-2.5 text-[11px] leading-5 text-neutral-500">
+              <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
               <p>Your payment details are encrypted and processed securely by Razorpay. Shubyte never stores your card information.</p>
             </div>
             <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-5 text-[11px] font-medium text-slate-400"><LockKeyhole className="h-3.5 w-3.5" /> Secure checkout powered by Razorpay</div>
