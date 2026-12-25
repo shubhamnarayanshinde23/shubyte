@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { CheckoutProvider } from '@/components/CheckoutProvider';
 import './globals.css';
 import { CartSyncBridge } from '@/components/CartSyncBridge';
+import SplashScreen from '@/components/SplashScreen';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body suppressHydrationWarning className="min-h-screen bg-white font-sans text-neutral-950 antialiased selection:bg-neutral-950 selection:text-white">
         <CheckoutProvider>
           <CartSyncBridge />
+          <SplashScreen />
           {children}
         </CheckoutProvider>
       </body>

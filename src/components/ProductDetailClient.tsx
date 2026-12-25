@@ -348,9 +348,9 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
 
       {/* Sticky Glass Header */}
       <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-zinc-950/75 backdrop-blur-2xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3.5">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3.5 sm:gap-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <Link href="/" className="flex shrink-0 items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/15 text-indigo-300 shadow-[0_0_24px_rgba(99,102,241,0.25)]">
                 <Zap className="h-4 w-4" />
               </span>
@@ -361,24 +361,24 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
             <span className="hidden text-zinc-700 sm:inline">/</span>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white sm:px-3.5"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Catalog
+              <span className="hidden sm:inline">Catalog</span>
             </Link>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <Link
               href="/orders"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white sm:px-3.5"
             >
               <Package className="h-3.5 w-3.5 text-indigo-400" />
               <span className="hidden sm:inline">My Orders</span>
             </Link>
             <Link
               href={isSignedIn ? '/profile' : '/login?next=/profile'}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white sm:px-3.5"
             >
               <User className="h-3.5 w-3.5 text-indigo-400" />
               <span className="hidden sm:inline">{isSignedIn ? 'Profile' : 'Sign In'}</span>
@@ -393,7 +393,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
             )}
             <Link
               href="/"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-indigo-100"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-indigo-100 sm:gap-2 sm:px-3.5"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               <span>Bag</span>
