@@ -83,6 +83,13 @@ export default function StorefrontClient({ initialProducts }: Props) {
   const [shippingAddress, setShippingAddress] = useState('');
   const [city, setCity] = useState('');
   const [pincode, setPincode] = useState('');
+  const [savedAddress, setSavedAddress] = useState<{
+    shipping_address: string;
+    city: string;
+    pincode: string;
+  } | null>(null);
+  const [addressMode, setAddressMode] = useState<'saved' | 'new'>('new');
+  const addressChoiceTouchedRef = useRef(false);
   const [submittingOrder, setSubmittingOrder] = useState(false);
   const [orderNotice, setOrderNotice] = useState<{
     type: 'ok' | 'err';
@@ -159,11 +166,20 @@ export default function StorefrontClient({ initialProducts }: Props) {
       setIsAdmin(profile?.role === 'admin');
       if (profile?.full_name) setCustomerName((prev) => prev || profile.full_name);
       if (profile?.phone) setCustomerPhone((prev) => prev || profile.phone);
-      if (profile?.shipping_address) {
-        setShippingAddress((prev) => prev || profile.shipping_address);
+      if (profile?.shipping_address?.trim()) {
+        const nextSavedAddress = {
+          shipping_address: profile.shipping_address,
+          city: profile.city ?? '',
+          pincode: profile.pincode ?? '',
+        };
+        setSavedAddress(nextSavedAddress);
+        if (!addressChoiceTouchedRef.current) {
+          setAddressMode('saved');
+          setShippingAddress((prev) => prev || nextSavedAddress.shipping_address);
+          setCity((prev) => prev || nextSavedAddress.city);
+          setPincode((prev) => prev || nextSavedAddress.pincode);
+        }
       }
-      if (profile?.city) setCity((prev) => prev || profile.city);
-      if (profile?.pincode) setPincode((prev) => prev || profile.pincode);
 
       if (autoOpenCheckoutRef.current) {
         setCheckoutOpen(true);
@@ -580,6 +596,7 @@ export default function StorefrontClient({ initialProducts }: Props) {
                   <label className="mb-1 block text-xs text-zinc-400">Full Name *</label>
                   <input
                     required
+                    autoComplete="name"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400"
@@ -590,6 +607,7 @@ export default function StorefrontClient({ initialProducts }: Props) {
                   <input
                     required
                     type="tel"
+                    autoComplete="tel"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="9876543210"
@@ -605,6 +623,7 @@ export default function StorefrontClient({ initialProducts }: Props) {
                 <input
                   required
                   type="email"
+                  autoComplete="email"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400"
@@ -612,11 +631,57 @@ export default function StorefrontClient({ initialProducts }: Props) {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Street Address *</label>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs text-zinc-400">Delivery Address *</label>
+                  {savedAddress && (
+                    <div className="inline-flex rounded-full border border-white/10 bg-zinc-900/80 p-1 text-[11px] font-semibold">
+                      <button
+                        type="button"
+                        aria-pressed={addressMode === 'saved'}
+                        onClick={() => {
+                          addressChoiceTouchedRef.current = true;
+                          setAddressMode('saved');
+                          setShippingAddress(savedAddress.shipping_address);
+                          setCity(savedAddress.city);
+                          setPincode(savedAddress.pincode);
+                        }}
+                        className={`rounded-full px-3 py-1.5 transition ${addressMode === 'saved' ? 'bg-indigo-500 text-white' : 'text-zinc-400 hover:text-white'}`}
+                      >
+                        Saved address
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={addressMode === 'new'}
+                        onClick={() => {
+                          addressChoiceTouchedRef.current = true;
+                          setAddressMode('new');
+                          setShippingAddress('');
+                          setCity('');
+                          setPincode('');
+                        }}
+                        className={`rounded-full px-3 py-1.5 transition ${addressMode === 'new' ? 'bg-indigo-500 text-white' : 'text-zinc-400 hover:text-white'}`}
+                      >
+                        Add new
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {savedAddress && addressMode === 'saved' && (
+                  <p className="mb-2 rounded-xl border border-indigo-400/15 bg-indigo-500/[0.08] px-3.5 py-2.5 text-xs leading-5 text-zinc-300">
+                    {savedAddress.shipping_address}
+                    {savedAddress.city ? `, ${savedAddress.city}` : ''}
+                    {savedAddress.pincode ? ` · ${savedAddress.pincode}` : ''}
+                  </p>
+                )}
                 <input
                   required
+                  autoComplete="street-address"
                   value={shippingAddress}
-                  onChange={(e) => setShippingAddress(e.target.value)}
+                  onChange={(e) => {
+                    addressChoiceTouchedRef.current = true;
+                    setShippingAddress(e.target.value);
+                  }}
+                  placeholder="House, street, area"
                   className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400"
                 />
               </div>
@@ -626,8 +691,13 @@ export default function StorefrontClient({ initialProducts }: Props) {
                   <label className="mb-1 block text-xs text-zinc-400">City *</label>
                   <input
                     required
+                    autoComplete="address-level2"
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
+                    onChange={(e) => {
+                      addressChoiceTouchedRef.current = true;
+                      setCity(e.target.value);
+                    }}
+                    placeholder="City"
                     className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400"
                   />
                 </div>
@@ -635,8 +705,14 @@ export default function StorefrontClient({ initialProducts }: Props) {
                   <label className="mb-1 block text-xs text-zinc-400">PIN Code *</label>
                   <input
                     required
+                    autoComplete="postal-code"
+                    inputMode="numeric"
                     value={pincode}
-                    onChange={(e) => setPincode(e.target.value)}
+                    onChange={(e) => {
+                      addressChoiceTouchedRef.current = true;
+                      setPincode(e.target.value);
+                    }}
+                    placeholder="PIN code"
                     className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400"
                   />
                 </div>
