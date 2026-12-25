@@ -249,6 +249,7 @@ export default function StorefrontClient({ initialProducts }: Props) {
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotalInr = cart.reduce((sum, item) => sum + item.price_inr * item.quantity, 0);
+  const checkoutFieldClass = 'w-full rounded-xl border border-neutral-200/80 bg-white/75 px-3.5 py-3 text-sm text-neutral-950 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100/70';
 
   const addProductToCart = (product: Product, openDrawer = true) => {
     if (product.stock <= 0) return;
@@ -572,178 +573,90 @@ export default function StorefrontClient({ initialProducts }: Props) {
 
       {/* Checkout Modal */}
       {checkoutOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-white/10 bg-zinc-950 p-6 shadow-2xl">
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-bold tracking-tight">Express Checkout</h2>
-                <p className="font-mono text-xs text-zinc-400 tabular-nums">
-                  Total ₹{subtotalInr.toLocaleString('en-IN')} · Secure payment
-                </p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-neutral-950/30 p-3 backdrop-blur-xl sm:p-6">
+          <div className="relative my-auto flex max-h-[min(92svh,900px)] w-full max-w-5xl flex-col overflow-hidden rounded-[1.75rem] border border-white/80 bg-[#f7f7f5]/90 shadow-[0_32px_100px_rgba(28,25,23,0.24)] backdrop-blur-2xl sm:rounded-[2rem]">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-40 h-96 w-96 rounded-full bg-violet-200/50 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 left-1/4 h-80 w-80 rounded-full bg-amber-100/70 blur-3xl" />
+
+            <div className="relative flex shrink-0 items-center justify-between border-b border-neutral-200/70 px-5 py-4 sm:px-8 sm:py-5">
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-500 text-white shadow-lg shadow-violet-500/20"><Package className="h-5 w-5" /></span>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-700">Shubyte · Secure checkout</p>
+                  <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-neutral-950 sm:text-2xl">Express checkout</h2>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setCheckoutOpen(false)}
-                className="rounded-full p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
-              >
+              <button type="button" onClick={() => setCheckoutOpen(false)} aria-label="Close express checkout" className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 bg-white/70 text-neutral-500 transition hover:bg-white hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <form onSubmit={handlePlaceOrder} className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+            <form onSubmit={handlePlaceOrder} className="relative grid min-h-0 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_300px]">
+              <div className="space-y-5 px-5 py-5 sm:px-8 sm:py-7">
+                <div className="flex items-center gap-2 text-[11px] font-semibold text-neutral-500">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">✓</span><span>Bag</span>
+                  <span className="h-px w-6 bg-neutral-200" />
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-violet-600 text-white">2</span><span className="text-violet-700">Delivery</span>
+                  <span className="h-px w-6 bg-neutral-200" />
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-400">3</span><span>Payment</span>
+                </div>
+
                 <div>
-                  <label className="mb-1 block text-xs text-zinc-400">Full Name *</label>
-                  <input
-                    required
-                    autoComplete="name"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400"
-                  />
+                  <h3 className="text-sm font-semibold text-neutral-950">Your delivery details</h3>
+                  <p className="mt-1 text-xs leading-5 text-neutral-500">Confirm where we should send your order. Payment happens securely in the next step.</p>
                 </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block space-y-1.5 text-[11px] font-semibold text-neutral-600">Full name *<input required autoComplete="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Your name" className={checkoutFieldClass} /></label>
+                  <label className="block space-y-1.5 text-[11px] font-semibold text-neutral-600">Phone / WhatsApp *<input required type="tel" autoComplete="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="9876543210" className={checkoutFieldClass} /></label>
+                </div>
+
+                <label className="block space-y-1.5 text-[11px] font-semibold text-neutral-600">Email for order tracking *<input required type="email" autoComplete="email" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} placeholder="you@example.com" className={checkoutFieldClass} /></label>
+
                 <div>
-                  <label className="mb-1 block text-xs text-zinc-400">Phone / WhatsApp *</label>
-                  <input
-                    required
-                    type="tel"
-                    autoComplete="tel"
-                    value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="9876543210"
-                    className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400"
-                  />
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-[11px] font-semibold text-neutral-600">Delivery address *</label>
+                    {savedAddress && <div className="inline-flex rounded-full border border-neutral-200 bg-white/70 p-1 text-[10px] font-semibold shadow-sm">
+                      <button type="button" aria-pressed={addressMode === 'saved'} onClick={() => { addressChoiceTouchedRef.current = true; setAddressMode('saved'); setShippingAddress(savedAddress.shipping_address); setCity(savedAddress.city); setPincode(savedAddress.pincode); }} className={`rounded-full px-3 py-1.5 transition ${addressMode === 'saved' ? 'bg-violet-600 text-white shadow-sm' : 'text-neutral-500 hover:text-neutral-900'}`}>Saved address</button>
+                      <button type="button" aria-pressed={addressMode === 'new'} onClick={() => { addressChoiceTouchedRef.current = true; setAddressMode('new'); setShippingAddress(''); setCity(''); setPincode(''); }} className={`rounded-full px-3 py-1.5 transition ${addressMode === 'new' ? 'bg-violet-600 text-white shadow-sm' : 'text-neutral-500 hover:text-neutral-900'}`}>Add new</button>
+                    </div>}
+                  </div>
+                  {savedAddress && addressMode === 'saved' && <p className="mb-2 rounded-xl border border-violet-200/80 bg-violet-50/70 px-3.5 py-2.5 text-xs leading-5 text-neutral-600">{savedAddress.shipping_address}{savedAddress.city ? `, ${savedAddress.city}` : ''}{savedAddress.pincode ? ` · ${savedAddress.pincode}` : ''}</p>}
+                  <input required autoComplete="street-address" value={shippingAddress} onChange={(e) => { addressChoiceTouchedRef.current = true; setShippingAddress(e.target.value); }} placeholder="House, street, area" className={checkoutFieldClass} />
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block space-y-1.5 text-[11px] font-semibold text-neutral-600">City *<input required autoComplete="address-level2" value={city} onChange={(e) => { addressChoiceTouchedRef.current = true; setCity(e.target.value); }} placeholder="City" className={checkoutFieldClass} /></label>
+                  <label className="block space-y-1.5 text-[11px] font-semibold text-neutral-600">PIN code *<input required autoComplete="postal-code" inputMode="numeric" value={pincode} onChange={(e) => { addressChoiceTouchedRef.current = true; setPincode(e.target.value); }} placeholder="Postal code" className={checkoutFieldClass} /></label>
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1 block text-xs text-zinc-400">
-                  Email (for /orders tracking) *
-                </label>
-                <input
-                  required
-                  type="email"
-                  autoComplete="email"
-                  value={customerEmail}
-                  onChange={(e) => setCustomerEmail(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400"
-                />
-              </div>
-
-              <div>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs text-zinc-400">Delivery Address *</label>
-                  {savedAddress && (
-                    <div className="inline-flex rounded-full border border-white/10 bg-zinc-900/80 p-1 text-[11px] font-semibold">
-                      <button
-                        type="button"
-                        aria-pressed={addressMode === 'saved'}
-                        onClick={() => {
-                          addressChoiceTouchedRef.current = true;
-                          setAddressMode('saved');
-                          setShippingAddress(savedAddress.shipping_address);
-                          setCity(savedAddress.city);
-                          setPincode(savedAddress.pincode);
-                        }}
-                        className={`rounded-full px-3 py-1.5 transition ${addressMode === 'saved' ? 'bg-indigo-500 text-white' : 'text-zinc-400 hover:text-white'}`}
-                      >
-                        Saved address
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={addressMode === 'new'}
-                        onClick={() => {
-                          addressChoiceTouchedRef.current = true;
-                          setAddressMode('new');
-                          setShippingAddress('');
-                          setCity('');
-                          setPincode('');
-                        }}
-                        className={`rounded-full px-3 py-1.5 transition ${addressMode === 'new' ? 'bg-indigo-500 text-white' : 'text-zinc-400 hover:text-white'}`}
-                      >
-                        Add new
-                      </button>
-                    </div>
-                  )}
+              <aside className="border-t border-neutral-200/70 bg-white/55 px-5 py-5 sm:px-8 lg:border-l lg:border-t-0 lg:px-6 lg:py-7">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-neutral-950">Order summary</h3>
+                  <span className="rounded-full border border-violet-100 bg-violet-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-700">{totalItems} items</span>
                 </div>
-                {savedAddress && addressMode === 'saved' && (
-                  <p className="mb-2 rounded-xl border border-indigo-400/15 bg-indigo-500/[0.08] px-3.5 py-2.5 text-xs leading-5 text-zinc-300">
-                    {savedAddress.shipping_address}
-                    {savedAddress.city ? `, ${savedAddress.city}` : ''}
-                    {savedAddress.pincode ? ` · ${savedAddress.pincode}` : ''}
-                  </p>
-                )}
-                <input
-                  required
-                  autoComplete="street-address"
-                  value={shippingAddress}
-                  onChange={(e) => {
-                    addressChoiceTouchedRef.current = true;
-                    setShippingAddress(e.target.value);
-                  }}
-                  placeholder="House, street, area"
-                  className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400"
-                />
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs text-zinc-400">City *</label>
-                  <input
-                    required
-                    autoComplete="address-level2"
-                    value={city}
-                    onChange={(e) => {
-                      addressChoiceTouchedRef.current = true;
-                      setCity(e.target.value);
-                    }}
-                    placeholder="City"
-                    className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400"
-                  />
+                <div className="mt-4 space-y-3 border-b border-neutral-200/80 pb-4">
+                  {cart.map((item, index) => <div key={`${item.product_id}-${index}`} className="flex items-start justify-between gap-3 text-xs">
+                    <div className="min-w-0"><p className="truncate font-semibold text-neutral-800">{item.title}</p><p className="mt-1 text-neutral-400">Qty {item.quantity}</p></div>
+                    <span className="shrink-0 font-semibold text-neutral-800">₹{(item.price_inr * item.quantity).toLocaleString('en-IN')}</span>
+                  </div>)}
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs text-zinc-400">PIN Code *</label>
-                  <input
-                    required
-                    autoComplete="postal-code"
-                    inputMode="numeric"
-                    value={pincode}
-                    onChange={(e) => {
-                      addressChoiceTouchedRef.current = true;
-                      setPincode(e.target.value);
-                    }}
-                    placeholder="PIN code"
-                    className="w-full rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-400"
-                  />
+                <div className="mt-4 flex items-center justify-between text-xs text-neutral-500"><span>Subtotal</span><span>₹{subtotalInr.toLocaleString('en-IN')}</span></div>
+                <div className="mt-2 flex items-end justify-between gap-3"><span className="text-sm font-semibold text-neutral-900">Total</span><span className="text-2xl font-semibold tracking-tight tabular-nums text-neutral-950">₹{subtotalInr.toLocaleString('en-IN')}</span></div>
+
+                {orderNotice?.type === 'err' && <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs leading-5 text-rose-700">{orderNotice.text}</p>}
+
+                <p className="mt-4 rounded-xl border border-violet-100 bg-violet-50/65 px-3.5 py-3 text-xs leading-5 text-neutral-600">Continue to secure Razorpay checkout to complete your order.</p>
+                <div className="mt-3 flex items-start justify-between gap-2 rounded-xl border border-neutral-200/70 bg-white/65 px-3.5 py-3 text-[10px] leading-4 text-neutral-500">
+                  <div className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /><span>Totals and stock are verified securely.</span></div>
+                  {isSignedIn && <Link href="/profile" className="shrink-0 font-semibold text-violet-700 hover:underline">Edit saved</Link>}
                 </div>
-              </div>
-
-              <p className="rounded-xl border border-white/10 bg-zinc-900/60 px-4 py-3 text-xs text-zinc-300">
-                Continue to secure Razorpay checkout to complete your order.
-              </p>
-
-              <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-white/[0.07] bg-zinc-900/50 px-4 py-3 text-xs text-zinc-400">
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-                  <span>Totals and stock are verified atomically on the server.</span>
-                </div>
-                {isSignedIn && (
-                  <Link href="/profile" className="shrink-0 text-indigo-300 hover:underline">
-                    Edit saved
-                  </Link>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                disabled={submittingOrder}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-500 py-3 text-sm font-semibold text-white shadow-[0_0_28px_rgba(99,102,241,0.35)] transition hover:bg-indigo-400 disabled:opacity-50"
-              >
-                {submittingOrder && <Loader2 className="h-4 w-4 animate-spin" />}
-                {isSignedIn
-                  ? `Place Order · ₹${subtotalInr.toLocaleString('en-IN')}`
-                  : `Sign In & Place Order · ₹${subtotalInr.toLocaleString('en-IN')}`}
-              </button>
+                <button type="submit" disabled={submittingOrder} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(109,40,217,0.22)] transition hover:-translate-y-0.5 hover:from-violet-700 hover:to-indigo-700 disabled:translate-y-0 disabled:opacity-50">
+                  {submittingOrder && <Loader2 className="h-4 w-4 animate-spin" />}{isSignedIn ? `Continue to payment · ₹${subtotalInr.toLocaleString('en-IN')}` : `Sign in to pay · ₹${subtotalInr.toLocaleString('en-IN')}`}
+                </button>
+                <p className="mt-3 text-center text-[10px] text-neutral-400">Secure payment · UPI · Cards · Wallets</p>
+              </aside>
             </form>
           </div>
         </div>
