@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, useScroll, useSpring } from 'framer-motion';
@@ -74,6 +74,7 @@ export default function StorefrontClient({ initialProducts }: Props) {
   const [cart, setCart] = useState<OrderItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const autoOpenCheckoutRef = useRef(false);
 
   // Checkout form state
   const [customerName, setCustomerName] = useState('');
@@ -101,7 +102,7 @@ export default function StorefrontClient({ initialProducts }: Props) {
         window.localStorage.getItem(OPEN_CHECKOUT_KEY) === '1';
 
       if (shouldOpenCheckout && initialCart.length > 0) {
-        window.setTimeout(() => setCheckoutOpen(true), 0);
+        autoOpenCheckoutRef.current = true;
         window.localStorage.removeItem(OPEN_CHECKOUT_KEY);
       }
     }
@@ -135,6 +136,10 @@ export default function StorefrontClient({ initialProducts }: Props) {
       if (!user) {
         setIsSignedIn(false);
         setIsAdmin(false);
+        if (autoOpenCheckoutRef.current) {
+          setCheckoutOpen(true);
+          autoOpenCheckoutRef.current = false;
+        }
         return;
       }
 
@@ -159,6 +164,11 @@ export default function StorefrontClient({ initialProducts }: Props) {
       }
       if (profile?.city) setCity((prev) => prev || profile.city);
       if (profile?.pincode) setPincode((prev) => prev || profile.pincode);
+
+      if (autoOpenCheckoutRef.current) {
+        setCheckoutOpen(true);
+        autoOpenCheckoutRef.current = false;
+      }
     };
 
     refreshAuthAndProfile();
