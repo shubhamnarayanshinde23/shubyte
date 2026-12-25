@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Mail, KeyRound, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { getSiteOrigin } from '@/lib/site-url';
 
 function GoogleIcon() {
   return (
@@ -47,7 +48,8 @@ function LoginForm() {
     setGoogleLoading(true);
     setMessage(null);
 
-    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+    const siteOrigin = getSiteOrigin(window.location.origin);
+    const redirectTo = `${siteOrigin}/auth/callback?next=${encodeURIComponent(
       nextPath
     )}`;
 
