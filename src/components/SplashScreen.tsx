@@ -1,20 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
 import { Zap } from 'lucide-react';
 
 const SPLASH_DURATION_MS = 700;
 
 export default function SplashScreen() {
-  const pathname = usePathname();
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    setVisible(true);
     const timer = window.setTimeout(() => setVisible(false), SPLASH_DURATION_MS);
     return () => window.clearTimeout(timer);
-  }, [pathname]);
+  }, []);
 
   if (!visible) return null;
 
