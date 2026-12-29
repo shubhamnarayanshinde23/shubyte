@@ -259,7 +259,7 @@ export default function SiteFooter({ compact = false }: Props) {
 
               <p className="text-[11px] leading-relaxed text-zinc-500">
                 Includes pre-filled context for faster resolution. Update{' '}
-                <code className="font-mono text-zinc-300">NEXT_PUBLIC_WHATSAPP_NUMBER</code>{' '}
+                <code className="font-mono text-zinc-300">{WHATSAPP_NUMBER}</code>{' '}
                 to change the store line.
               </p>
             </div>
