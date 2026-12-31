@@ -18,6 +18,7 @@ import {
   MessageCircle,
   CheckCircle2,
   Loader2,
+  type LucideIcon,
   ArrowUpRight,
   SlidersHorizontal,
   Zap,
@@ -42,7 +43,14 @@ const HERO_ROTATION_MS = 30_000;
 // Public files are served from the site root, so this maps to public/videos/shubyteintro.mp4.
 const HIGHLIGHTS_VIDEO_URL = '/videos/shubyteintro.mp4';
 
-const storeHighlights = [
+const storeHighlights: {
+  number: string;
+  title: string;
+  description?: string;
+  image?: string;
+  alt?: string;
+  icon: LucideIcon;
+}[] = [
   { number: '01', title: 'New arrivals', image: '/assets/shubyte_new_arrivals.png', alt: 'Shubyte new arrivals: discover the latest in tech and lifestyle', icon: Sparkles },
   { number: '02', title: 'Seasonal trends', image: '/assets/shubyte_seasonal_trends_offer.png', alt: 'Shubyte seasonal trends and offers', icon: Zap },
   { number: '03', title: 'Best deals', image: '/assets/shubyte_best_deals_offers.png', alt: 'Shubyte best deals and offers', icon: ShoppingBag },
