@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { AnimatePresence, motion } from 'framer-motion';
+import { createClient } from '@/lib/supabase/client';
 import {
   formatPaymentMethod,
   formatTrackingStatus,
@@ -46,9 +48,20 @@ const PAYMENT_STYLES = {
   refunded: 'bg-neutral-500/10 text-neutral-700 ring-1 ring-inset ring-neutral-500/20',
 } as const;
 
+const ORDER_STATUS_STYLES: Record<string, string> = {
+  pending: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200',
+  confirmed: 'bg-sky-50 text-sky-800 ring-1 ring-inset ring-sky-200',
+  packed: 'bg-violet-50 text-violet-800 ring-1 ring-inset ring-violet-200',
+  shipped: 'bg-indigo-50 text-indigo-800 ring-1 ring-inset ring-indigo-200',
+  out_for_delivery: 'bg-cyan-50 text-cyan-800 ring-1 ring-inset ring-cyan-200',
+  delivered: 'bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200',
+  cancelled: 'bg-rose-50 text-rose-800 ring-1 ring-inset ring-rose-200',
+};
+
 function OrdersContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const supabase = useMemo(() => createClient(), []);
   const placedCode = searchParams.get('placed')?.trim() || '';
 
   const [orders, setOrders] = useState<OrderRecord[]>([]);
@@ -109,6 +122,43 @@ function OrdersContent() {
       active = false;
     };
   }, [router, placedCode]);
+
+  useEffect(() => {
+    let active = true;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
+    void supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!active || !user) return;
+
+      channel = supabase
+        .channel(`customer-order-updates-${user.id}`)
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'orders',
+            filter: `user_id=eq.${user.id}`,
+          },
+          (payload) => {
+            const updatedOrder = payload.new as OrderRecord;
+            setOrders((current) =>
+              current.map((order) =>
+                order.id === updatedOrder.id ? { ...order, ...updatedOrder } : order
+              )
+            );
+          }
+        )
+        .subscribe();
+    }).catch(() => {
+      // The orders API remains available if realtime auth cannot initialize.
+    });
+
+    return () => {
+      active = false;
+      if (channel) void supabase.removeChannel(channel);
+    };
+  }, [supabase]);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { all: orders.length };
@@ -372,9 +422,11 @@ function OrdersContent() {
 
         {/* Orders List */}
         <div className="space-y-4">
+          <AnimatePresence mode="popLayout">
           {filteredOrders.map((order) => {
             const payment = resolvePaymentStatus(order);
             const tracking = formatTrackingStatus(order.status);
+            const statusKey = order.status.toLowerCase();
             const items = Array.isArray(order.items) ? order.items : [];
             const isHighlighted = Boolean(placedCode && order.order_code === placedCode);
             const isCancelled = order.status.toLowerCase() === 'cancelled';
@@ -385,8 +437,13 @@ function OrdersContent() {
             );
 
             return (
-              <article
+              <motion.article
                 key={order.id}
+                layout
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8, scale: 0.99 }}
+                transition={{ duration: 0.35, ease: 'easeOut' }}
                 className={`rounded-3xl border bg-white transition ${
                   isHighlighted
                     ? 'border-neutral-950 ring-4 ring-neutral-950/5'
@@ -407,6 +464,19 @@ function OrdersContent() {
                       >
                         {copiedCode === order.order_code ? 'Copied' : 'Copy'}
                       </button>
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.span
+                          key={`${order.id}-status-${statusKey}`}
+                          initial={{ opacity: 0, y: 5, scale: 0.92 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -4, scale: 0.94 }}
+                          transition={{ duration: 0.22 }}
+                          aria-live="polite"
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${ORDER_STATUS_STYLES[statusKey] ?? ORDER_STATUS_STYLES.pending}`}
+                        >
+                          {statusKey.replace(/_/g, ' ')}
+                        </motion.span>
+                      </AnimatePresence>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${PAYMENT_STYLES[payment.tone]}`}
                       >
@@ -447,7 +517,18 @@ function OrdersContent() {
                 {/* Shipment Stepper */}
                 <div className="border-t border-neutral-100 px-6 py-4">
                   <div className="mb-2.5 flex items-center justify-between text-xs">
-                    <span className="font-medium text-neutral-800">{tracking.label}</span>
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={`${order.id}-${order.status}-tracking-label`}
+                        initial={{ opacity: 0, x: -5 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 5 }}
+                        transition={{ duration: 0.2 }}
+                        className="font-medium text-neutral-800"
+                      >
+                        {tracking.label}
+                      </motion.span>
+                    </AnimatePresence>
                     {order.tracking_code ? (
                       <span className="font-mono text-[11px] text-neutral-500">
                         AWB: {order.tracking_code}
@@ -467,11 +548,15 @@ function OrdersContent() {
                         const completed = activeStepIndex >= idx || tracking.stepIndex > idx + 1;
                         return (
                           <div key={step.key} className="space-y-1.5">
-                            <div
-                              className={`h-1.5 rounded-full transition-colors ${
-                                completed ? 'bg-neutral-950' : 'bg-neutral-200'
-                              }`}
-                            />
+                            <div className="h-1.5 overflow-hidden rounded-full bg-neutral-200">
+                              <motion.div
+                                className="h-full rounded-full bg-neutral-950"
+                                initial={{ scaleX: 0 }}
+                                animate={{ scaleX: completed ? 1 : 0 }}
+                                transition={{ duration: 0.42, delay: completed ? idx * 0.06 : 0, ease: 'easeOut' }}
+                                style={{ originX: 0 }}
+                              />
+                            </div>
                             <span
                               className={`block truncate text-[10px] font-medium ${
                                 completed ? 'text-neutral-900' : 'text-neutral-400'
@@ -536,9 +621,10 @@ function OrdersContent() {
                     </div>
                   </div>
                 )}
-              </article>
+              </motion.article>
             );
           })}
+          </AnimatePresence>
         </div>
       </main>
     </div>
