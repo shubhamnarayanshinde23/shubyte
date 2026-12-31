@@ -702,8 +702,8 @@ export default function AdminDashboardClient({
       />
 
       <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-zinc-950/75 backdrop-blur-2xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3.5">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-3.5">
+          <div className="flex items-center justify-between gap-3">
             <Link href="/" className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/15 text-indigo-300">
                 <Zap className="h-4 w-4" />
@@ -718,7 +718,7 @@ export default function AdminDashboardClient({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-white"
@@ -738,9 +738,9 @@ export default function AdminDashboardClient({
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-7xl space-y-8 px-6 py-10 pb-20">
+      <main className="relative z-10 mx-auto max-w-7xl space-y-6 px-3 py-6 pb-16 sm:space-y-8 sm:px-6 sm:py-10 sm:pb-20">
         <section className="space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-widest text-indigo-300">
                 Operations Telemetry
@@ -750,11 +750,11 @@ export default function AdminDashboardClient({
               </h1>
             </div>
 
-            <div className="inline-flex rounded-2xl border border-white/10 bg-zinc-900/60 p-1">
+            <div className="grid w-full grid-cols-2 rounded-2xl border border-white/10 bg-zinc-900/60 p-1 sm:inline-grid sm:w-auto">
               <button
                 type="button"
                 onClick={() => setActiveTab('orders')}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-semibold transition sm:gap-2 sm:px-4 sm:text-xs ${
                   activeTab === 'orders'
                     ? 'bg-indigo-500 text-white'
                     : 'text-zinc-400 hover:text-white'
@@ -766,7 +766,7 @@ export default function AdminDashboardClient({
               <button
                 type="button"
                 onClick={() => setActiveTab('products')}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-semibold transition sm:gap-2 sm:px-4 sm:text-xs ${
                   activeTab === 'products'
                     ? 'bg-indigo-500 text-white'
                     : 'text-zinc-400 hover:text-white'
@@ -778,30 +778,30 @@ export default function AdminDashboardClient({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-3xl border border-white/[0.08] bg-zinc-900/50 p-5 backdrop-blur">
+          <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+            <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-zinc-900/50 p-3 backdrop-blur sm:rounded-3xl sm:p-5">
               <div className="flex items-center justify-between text-xs text-zinc-400">
                 <span>Gross Revenue</span>
                 <IndianRupee className="h-4 w-4 text-emerald-400" />
               </div>
-              <div className="mt-2 font-mono text-2xl font-bold text-white tabular-nums">
+              <div className="mt-2 truncate font-mono text-xl font-bold text-white tabular-nums sm:text-2xl">
                 ₹{kpis.revenueInr.toLocaleString('en-IN')}
               </div>
               <div className="mt-1 text-[11px] text-zinc-500">Excludes cancelled orders</div>
             </div>
 
-            <div className="rounded-3xl border border-white/[0.08] bg-zinc-900/50 p-5 backdrop-blur">
+            <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-zinc-900/50 p-3 backdrop-blur sm:rounded-3xl sm:p-5">
               <div className="flex items-center justify-between text-xs text-zinc-400">
                 <span>Active SKUs</span>
                 <Package className="h-4 w-4 text-indigo-400" />
               </div>
-              <div className="mt-2 font-mono text-2xl font-bold text-indigo-300 tabular-nums">
+              <div className="mt-2 truncate font-mono text-xl font-bold text-indigo-300 tabular-nums sm:text-2xl">
                 {kpis.activeSkus}
               </div>
               <div className="mt-1 text-[11px] text-zinc-500">Visible on storefront</div>
             </div>
 
-            <div className="rounded-3xl border border-white/[0.08] bg-zinc-900/50 p-5 backdrop-blur">
+            <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-zinc-900/50 p-3 backdrop-blur sm:rounded-3xl sm:p-5">
               <div className="flex items-center justify-between text-xs text-zinc-400">
                 <span>Low Stock (5 or fewer)</span>
                 <Sparkles className="h-4 w-4 text-amber-400" />
@@ -809,10 +809,10 @@ export default function AdminDashboardClient({
               <div className="mt-2 font-mono text-2xl font-bold text-amber-300 tabular-nums">
                 {kpis.lowStockSkus}
               </div>
-              <div className="mt-1 text-[11px] text-zinc-500">Needs restock lock</div>
+              <div className="mt-1 text-[11px] text-zinc-500">Restock recommended</div>
             </div>
 
-            <div className="rounded-3xl border border-white/[0.08] bg-zinc-900/50 p-5 backdrop-blur">
+            <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-zinc-900/50 p-3 backdrop-blur sm:rounded-3xl sm:p-5">
               <div className="flex items-center justify-between text-xs text-zinc-400">
                 <span>Actionable Orders</span>
                 <Truck className="h-4 w-4 text-sky-400" />
@@ -827,7 +827,7 @@ export default function AdminDashboardClient({
 
         {toast && (
           <div
-            className={`flex items-center justify-between gap-4 rounded-2xl border px-5 py-3.5 text-sm ${
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-sm sm:px-5 ${
               toast.type === 'ok'
                 ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-100'
                 : 'border-rose-400/30 bg-rose-500/10 text-rose-100'
@@ -847,9 +847,9 @@ export default function AdminDashboardClient({
           </div>
         )}
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-zinc-900/40 p-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-zinc-900/40 p-2.5 sm:p-3 md:flex-row md:items-center md:justify-between">
           {activeTab === 'orders' ? (
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex max-w-full items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
               <button
                 type="button"
                 onClick={() => setStatusFilter('all')}
@@ -899,7 +899,7 @@ export default function AdminDashboardClient({
         </div>
 
         {activeTab === 'orders' ? (
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {filteredOrders.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-zinc-800 bg-zinc-900/30 py-14 text-center text-sm text-zinc-400">
                 No orders match the current filter.
@@ -918,10 +918,10 @@ export default function AdminDashboardClient({
                 return (
                   <div
                     key={order.id}
-                    className="rounded-3xl border border-white/[0.08] bg-zinc-900/50 p-5 backdrop-blur"
+                    className="rounded-2xl border border-white/[0.08] bg-zinc-900/50 p-3.5 backdrop-blur sm:rounded-3xl sm:p-5"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.06] pb-4">
-                      <div>
+                    <div className="flex flex-col gap-3 border-b border-white/[0.06] pb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                      <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2.5">
                           <span className="font-mono text-sm font-bold text-white">
                             {asSafeText(order.order_code) || order.id.slice(0, 8)}
@@ -937,7 +937,7 @@ export default function AdminDashboardClient({
                             </span>
                           )}
                         </div>
-                        <p className="mt-1.5 text-xs text-zinc-400">
+                        <p className="mt-1.5 break-words text-xs text-zinc-400">
                           <strong className="text-zinc-200">{shipping.name}</strong>
                           {customerEmail ? ` · ${customerEmail}` : ''}
                           {customerPhone ? ` · ${customerPhone}` : ''}
@@ -948,8 +948,8 @@ export default function AdminDashboardClient({
                         </p>
                       </div>
 
-                      <div className="text-right">
-                        <div className="font-mono text-xl font-bold text-emerald-300 tabular-nums">
+                      <div className="flex items-center justify-between gap-3 sm:block sm:text-right">
+                        <div className="font-mono text-lg font-bold text-emerald-300 tabular-nums sm:text-xl">
                           ₹{Number(order.total_inr ?? 0).toLocaleString('en-IN')}
                         </div>
                         <a
@@ -980,8 +980,8 @@ export default function AdminDashboardClient({
                       </div>
                     )}
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2">
+                    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                      <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
                         <select
                           disabled={busy}
                           value={currentStatus}
@@ -991,7 +991,7 @@ export default function AdminDashboardClient({
                               handleOrderPatch(order.id, { status: next });
                             }
                           }}
-                          className="rounded-xl border border-white/15 bg-zinc-950 px-3 py-2 text-xs font-medium text-white outline-none focus:border-indigo-400"
+                          className="w-full rounded-xl border border-white/15 bg-zinc-950 px-3 py-2 text-xs font-medium text-white outline-none focus:border-indigo-400 sm:w-auto"
                         >
                           {ORDER_STATUS_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -1010,7 +1010,7 @@ export default function AdminDashboardClient({
                               handleOrderPatch(order.id, { tracking_code: nextVal });
                             }
                           }}
-                          className="w-48 rounded-xl border border-white/15 bg-zinc-950 px-3 py-2 font-mono text-xs text-white placeholder:text-zinc-600 outline-none focus:border-indigo-400"
+                          className="w-full min-w-0 rounded-xl border border-white/15 bg-zinc-950 px-3 py-2 font-mono text-xs text-white placeholder:text-zinc-600 outline-none focus:border-indigo-400 sm:w-48"
                         />
                       </div>
 
@@ -1068,7 +1068,7 @@ export default function AdminDashboardClient({
                       </div>
                     </div>
 
-                    <div className="p-5 pb-3">
+                    <div className="p-3.5 pb-3 sm:p-5 sm:pb-3">
                       <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-zinc-400">
                         <span>{product.category}</span>
                         <span
@@ -1088,7 +1088,7 @@ export default function AdminDashboardClient({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 border-t border-white/[0.06] px-5 py-3.5">
+                  <div className="flex items-center justify-end gap-2 border-t border-white/[0.06] px-3.5 py-3.5 sm:px-5">
                     <button
                       type="button"
                       onClick={() => openEditModal(product)}
@@ -1134,8 +1134,8 @@ export default function AdminDashboardClient({
               onClick={(e) => e.stopPropagation()}
               className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 shadow-2xl sm:max-h-[calc(100dvh-3rem)]"
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-6 py-4">
-                <h2 className="text-xl font-bold text-white">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-3.5 sm:px-6 sm:py-4">
+                <h2 className="text-lg font-bold text-white sm:text-xl">
                   {editingProduct ? 'Edit Product SKU' : 'Create Product SKU'}
                 </h2>
                 <button
@@ -1150,7 +1150,7 @@ export default function AdminDashboardClient({
               <form
                 id="product-editor-form"
                 onSubmit={handleSaveProduct}
-                className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-5"
+                className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5"
               >
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
@@ -1309,7 +1309,7 @@ export default function AdminDashboardClient({
                               COVER
                             </span>
                           )}
-                          <div className="absolute inset-x-1 bottom-1 flex items-center justify-between gap-1 opacity-0 transition group-hover:opacity-100">
+                          <div className="absolute inset-x-1 bottom-1 flex items-center justify-between gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
                             {idx > 0 ? (
                               <button
                                 type="button"
@@ -1335,17 +1335,17 @@ export default function AdminDashboardClient({
                     </div>
                   )}
 
-                  <div className="flex gap-2">
+                  <div className="flex flex-col gap-2 sm:flex-row">
                     <input
                       value={extraImageUrl}
                       onChange={(e) => setExtraImageUrl(e.target.value)}
                       placeholder="Or paste an external image URL..."
-                      className="flex-1 rounded-xl border border-white/10 bg-zinc-950/80 px-3 py-2 font-mono text-xs text-white placeholder:text-zinc-600 outline-none focus:border-indigo-400"
+                      className="min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-950/80 px-3 py-2 font-mono text-xs text-white placeholder:text-zinc-600 outline-none focus:border-indigo-400"
                     />
                     <button
                       type="button"
                       onClick={handleAddExternalUrl}
-                      className="rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:border-white/30 hover:text-white"
+                      className="self-start rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:border-white/30 hover:text-white sm:self-auto"
                     >
                       Add URL
                     </button>
@@ -1384,7 +1384,7 @@ export default function AdminDashboardClient({
                 </div>
               </form>
 
-              <div className="flex shrink-0 items-center justify-end gap-3 border-t border-white/[0.08] bg-zinc-950/95 px-6 py-4">
+              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-white/[0.08] bg-zinc-950/95 px-4 py-3.5 sm:gap-3 sm:px-6 sm:py-4">
                 <button
                   type="button"
                   onClick={() => setEditorOpen(false)}
