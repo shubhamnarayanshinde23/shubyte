@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { CheckoutProvider } from '@/components/CheckoutProvider';
+import SplashScreen from '@/components/SplashScreen';
 import './globals.css';
 import { CartSyncBridge } from '@/components/CartSyncBridge';
 
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <CheckoutProvider>
           <CartSyncBridge />
           {children}
+          <SplashScreen />
         </CheckoutProvider>
       </body>
     </html>
