@@ -118,7 +118,7 @@ export default function OrdersTrackerClient({
               }`}
             >
               <Radio className="h-3.5 w-3.5" />
-              {isLive ? 'Live Tracking On' : 'Connecting...'}
+              {isLive ? 'Live Updates On' : 'Connecting...'}
             </span>
             <button
               type="button"
@@ -138,7 +138,7 @@ export default function OrdersTrackerClient({
             <Package className="mx-auto h-10 w-10 text-zinc-600" />
             <h2 className="mt-4 text-lg font-semibold">No orders yet</h2>
             <p className="mt-1 text-sm text-zinc-400">
-              When you place an order on Shubyte, live tracking will appear here.
+              Order status updates will appear here after you place an order.
             </p>
             <Link
               href="/"

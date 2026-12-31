@@ -210,8 +210,7 @@ function OrdersContent() {
               Your Orders
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-500">
-              Track live dispatch milestones, verify payment status, and inspect itemized receipts
-              in one place.
+              View order statuses, payment details, and itemized receipts in one place.
             </p>
           </div>
 
@@ -345,7 +344,7 @@ function OrdersContent() {
             </p>
             <p className="mx-auto mt-1.5 max-w-sm text-sm text-neutral-500">
               {orders.length === 0
-                ? 'When you place an order from the storefront, live tracking and receipts appear here.'
+                ? 'Order status and receipt details appear here after you place an order.'
                 : 'Try clearing your search query or switching status filters.'}
             </p>
             <div className="mt-6 flex items-center justify-center gap-3">

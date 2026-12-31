@@ -7,7 +7,7 @@ import type { Order, Product } from '@/lib/types';
 
 export const metadata = {
   title: 'Admin Console · Shubyte',
-  description: 'Manage products, inventory, and live order fulfillment for Shubyte.',
+  description: 'Manage products, inventory, and order fulfillment for Shubyte.',
 };
 
 function normalizeOrderRow(row: Record<string, unknown>): Order {

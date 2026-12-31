@@ -1,46 +1,29 @@
 import Link from 'next/link';
 import {
   ArrowUpRight,
-  Cpu,
   MessageCircle,
-  PackageCheck,
-  ShieldCheck,
   Sparkles,
-  Truck,
   Zap,
 } from 'lucide-react';
 import SiteFooter from '@/components/SiteFooter';
 
 export const metadata = {
   title: 'About Us · Shubyte',
-  description:
-    'How Shubyte builds transparent INR commerce with atomic stock locking, variant-aware checkout, and live order tracking.',
+  description: 'Learn about Shubyte and browse our product catalog.',
 };
 
 const HIGHLIGHTS = [
   {
-    icon: Cpu,
-    title: 'Atomic Inventory Engine',
-    description:
-      'Stock is locked at order creation so overselling stays rare, and cancelled orders automatically return units to the catalog.',
-  },
-  {
-    icon: PackageCheck,
+    icon: Sparkles,
     title: 'Variant-Aware PDP & Bag',
     description:
       'Pick sizes, finishes, and quantities on product pages, or jump straight into Express Checkout with Buy Now.',
   },
   {
-    icon: Truck,
-    title: 'Transparent Dispatch',
-    description:
-      'Follow every order from confirmation to courier handoff in My Orders, backed by instant WhatsApp receipts.',
-  },
-  {
-    icon: ShieldCheck,
+    icon: Zap,
     title: 'Profile-Synced Checkout',
     description:
-      'Row-level protected customer profiles auto-fill saved shipping addresses and sync updates after successful orders.',
+      'Save your delivery details in your profile to prefill them at checkout.',
   },
 ];
 
@@ -106,17 +89,11 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 lg:col-span-4">
+          <div className="lg:col-span-4">
             <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/50 p-4">
               <div className="font-mono text-xl font-bold text-white">INR</div>
               <div className="mt-1 text-[11px] uppercase tracking-wider text-zinc-400">
-                UPI &amp; COD Ready
-              </div>
-            </div>
-            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/50 p-4">
-              <div className="font-mono text-xl font-bold text-emerald-300">24–48h</div>
-              <div className="mt-1 text-[11px] uppercase tracking-wider text-zinc-400">
-                Dispatch Target
+                Prices shown in Indian Rupees
               </div>
             </div>
           </div>

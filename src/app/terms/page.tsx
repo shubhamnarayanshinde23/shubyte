@@ -16,8 +16,8 @@ const SECTIONS = [
   },
   {
     id: 'pricing-inventory',
-    title: '2. Pricing & Atomic Stock Locking',
-    body: 'All listed prices are in Indian Rupees (INR) unless stated otherwise and are verified server-side during checkout. Orders are processed through atomic inventory checks; if a sudden stock discrepancy or payment failure occurs before dispatch, we will notify you and cancel or refund the affected line item.',
+    title: '2. Pricing & Inventory',
+    body: 'All listed prices are in Indian Rupees (INR) unless stated otherwise and are checked during checkout. If an item is unavailable or a payment fails, we will notify you and cancel or refund the affected line item.',
   },
   {
     id: 'payments',
@@ -27,7 +27,7 @@ const SECTIONS = [
   {
     id: 'shipping',
     title: '4. Shipping, Delivery & Risk of Loss',
-    body: 'Estimated dispatch windows are targets, not strict guarantees, and may shift during peak drops, weather events, or courier disruptions. Tracking links are surfaced in My Orders once handed to the carrier. Risk of loss transfers upon verified delivery to the address provided at checkout.',
+    body: 'Estimated dispatch windows are targets, not strict guarantees, and may shift during peak drops, weather events, or courier disruptions. Order status and available tracking details are shown in My Orders after dispatch. Risk of loss transfers upon verified delivery to the address provided at checkout.',
   },
   {
     id: 'returns-cancellations',

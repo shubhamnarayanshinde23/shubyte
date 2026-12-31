@@ -8,9 +8,7 @@ import {
   Copy,
   MessageCircle,
   Package,
-  ShieldCheck,
   Sparkles,
-  Truck,
   User,
   Zap,
 } from 'lucide-react';
@@ -78,59 +76,6 @@ export default function SiteFooter({ compact = false }: Props) {
       />
 
       <div className="mx-auto max-w-7xl px-6 py-12">
-        {/* Modern UI Feature Strip */}
-        {!compact && (
-          <div className="mb-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex items-start gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-indigo-400/25 bg-indigo-500/15 text-indigo-300">
-                <Sparkles className="h-4 w-4" />
-              </span>
-              <div>
-                <div className="text-sm font-semibold text-white">Atomic Stock Lock</div>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  Server-verified inventory with auto-restock on cancellation.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/25 bg-emerald-500/15 text-emerald-300">
-                <Truck className="h-4 w-4" />
-              </span>
-              <div>
-                <div className="text-sm font-semibold text-white">Realtime Dispatch</div>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  Live status transitions and courier tracking in My Orders.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-500/15 text-amber-300">
-                <ShieldCheck className="h-4 w-4" />
-              </span>
-              <div>
-                <div className="text-sm font-semibold text-white">Synced Checkout</div>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  Saved addresses and phone numbers pre-fill automatically.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-sky-400/25 bg-sky-500/15 text-sky-300">
-                <MessageCircle className="h-4 w-4" />
-              </span>
-              <div>
-                <div className="text-sm font-semibold text-white">Direct Concierge</div>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  Instant WhatsApp receipts and human support threads.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Main Footer Columns */}
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Brand + Socials */}
@@ -145,8 +90,7 @@ export default function SiteFooter({ compact = false }: Props) {
             </Link>
 
             <p className="max-w-sm text-sm leading-relaxed text-zinc-400">
-              High-velocity storefront built for transparent INR pricing, variant-aware
-              checkouts, and live order telemetry.
+              Browse products, manage your bag, and view your order details.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">

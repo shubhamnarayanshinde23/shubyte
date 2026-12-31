@@ -1,21 +1,23 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Check,
   Minus,
   Package,
   Plus,
-  ShieldCheck,
   ShoppingBag,
   Sparkles,
-  Truck,
   User,
   Zap,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { FALLBACK_PRODUCTS } from '@/lib/fallback-products';
@@ -139,8 +141,12 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
     : colorOptions[0] ?? null;
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [imageZoomOpen, setImageZoomOpen] = useState(false);
+  const [imageZoomScale, setImageZoomScale] = useState(1);
+  const touchStartRef = useRef<{ x: number; distance: number; scale: number } | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const [buyingNow, setBuyingNow] = useState(false);
   const [cartItems, setCartItems] = useState<CartLine[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -159,8 +165,10 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
     };
 
     window.addEventListener('shubyte:cart-updated', handleCartUpdated);
-    return () => window.removeEventListener('shubyte:cart-updated', handleCartUpdated);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('shubyte:cart-updated', handleCartUpdated);
+    };
   }, []);
 
   useEffect(() => {
@@ -205,6 +213,25 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
       subscription.unsubscribe();
     };
   }, [supabase]);
+
+  useEffect(() => {
+    if (!imageZoomOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setImageZoomOpen(false);
+      if (event.key === 'ArrowLeft') {
+        setImageZoomScale(1);
+        setActiveImageIdx((index) => (index - 1 + images.length) % images.length);
+      }
+      if (event.key === 'ArrowRight') {
+        setImageZoomScale(1);
+        setActiveImageIdx((index) => (index + 1) % images.length);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [imageZoomOpen, images.length]);
 
   const relatedItems = useMemo(() => {
     const pool =
@@ -313,8 +340,42 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
     if (outOfStock) return;
     upsertCartWithSelection(qtyInBagForVariant > 0 ? 'set' : 'add');
     setAddedFeedback(true);
+    setCartOpen(true);
     setTimeout(() => setAddedFeedback(false), 1800);
   };
+
+  const removeCartLine = (variantKey: string) => {
+    const next = cartItems.filter(
+      (item) =>
+        (item.variant_key ??
+          buildVariantKey(
+            item.product_id,
+            item.selected_size ?? null,
+            item.selected_color ?? null
+          )) !== variantKey
+    );
+    writeCart(next);
+    setCartItems(next);
+  };
+
+  const updateCartLineQuantity = (variantKey: string, delta: number) => {
+    const next = cartItems
+      .map((item) => {
+        const key = item.variant_key ?? buildVariantKey(
+          item.product_id,
+          item.selected_size ?? null,
+          item.selected_color ?? null
+        );
+        if (key !== variantKey) return item;
+        return { ...item, quantity: Math.min(Math.max(0, item.quantity + delta), maxQtyFor(item.product_id)) };
+      })
+      .filter((item) => item.quantity > 0);
+    writeCart(next);
+    setCartItems(next);
+  };
+
+  const maxQtyFor = (productId: string) =>
+    productId === product.id ? Math.max(1, product.stock) : Number.MAX_SAFE_INTEGER;
 
   const handleBuyNow = () => {
     if (outOfStock || buyingNow) return;
@@ -391,8 +452,9 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                 Admin
               </Link>
             )}
-            <Link
-              href="/"
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-indigo-100 sm:gap-2 sm:px-3.5"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
@@ -400,7 +462,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
               <span className="rounded-full bg-zinc-950 px-1.5 py-0.5 font-mono text-[10px] text-white tabular-nums">
                 {cartCount}
               </span>
-            </Link>
+            </button>
           </div>
         </div>
       </header>
@@ -411,11 +473,21 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
           <section className="space-y-4 lg:col-span-6">
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/[0.08] bg-zinc-900/60 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
               {images[activeImageIdx] ? (
-                <img
-                  src={images[activeImageIdx]}
-                  alt={`${product.title} — view ${activeImageIdx + 1}`}
-                  className="h-full w-full object-cover"
-                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImageZoomScale(1);
+                    setImageZoomOpen(true);
+                  }}
+                  aria-label={`View ${product.title} image ${activeImageIdx + 1} full screen`}
+                  className="absolute inset-0 h-full w-full cursor-zoom-in"
+                >
+                  <img
+                    src={images[activeImageIdx]}
+                    alt={`${product.title} — view ${activeImageIdx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-sm text-zinc-500">
                   No product image available
@@ -442,6 +514,10 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                 <span className="rounded-full border border-white/10 bg-zinc-950/75 px-3 py-1 font-mono backdrop-blur">
                   {product.slug}
                 </span>
+                <span className="mr-auto ml-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-zinc-950/75 px-2.5 py-1 backdrop-blur">
+                  <ZoomIn className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Tap to zoom</span>
+                </span>
                 {images.length > 0 && (
                   <span className="rounded-full border border-white/10 bg-zinc-950/75 px-2.5 py-1 font-mono tabular-nums backdrop-blur">
                     {activeImageIdx + 1} / {images.length}
@@ -451,7 +527,8 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
             </div>
 
             {images.length > 1 && (
-              <div className="flex flex-wrap gap-3">
+              <div className="-mx-6 snap-x snap-mandatory overflow-x-auto overscroll-x-contain px-6 [scrollbar-width:thin] touch-pan-x sm:mx-0 sm:px-0">
+                <div className="flex w-max flex-nowrap gap-3 pb-1">
                 {images.map((url, idx) => {
                   const selected = idx === activeImageIdx;
                   return (
@@ -460,7 +537,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                       type="button"
                       onClick={() => setActiveImageIdx(idx)}
                       aria-label={`Select image ${idx + 1}`}
-                      className={`h-20 w-20 overflow-hidden rounded-2xl border transition ${
+                      className={`h-20 w-20 shrink-0 snap-start overflow-hidden rounded-2xl border transition ${
                         selected
                           ? 'border-indigo-400 ring-2 ring-indigo-500/40'
                           : 'border-white/10 opacity-65 hover:border-white/25 hover:opacity-100'
@@ -470,6 +547,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                     </button>
                   );
                 })}
+                </div>
               </div>
             )}
           </section>
@@ -669,9 +747,13 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                     {qtyInBagForVariant} already in bag
                     {variantSuffix ? ` for ${variantSuffix}` : ''}.
                   </span>
-                  <Link href="/" className="font-medium text-indigo-300 hover:underline">
+                  <button
+                    type="button"
+                    onClick={() => setCartOpen(true)}
+                    className="font-medium text-indigo-300 hover:underline"
+                  >
                     Review Bag &amp; Checkout →
-                  </Link>
+                  </button>
                 </div>
               )}
             </div>
@@ -699,16 +781,6 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
               </div>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-zinc-900/35 p-4 text-xs text-zinc-300">
-                <Truck className="h-4 w-4 shrink-0 text-indigo-400" />
-                <span>Realtime dispatch &amp; courier tracking on /orders</span>
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-zinc-900/35 p-4 text-xs text-zinc-300">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-                <span>Atomic stock reservation &amp; verified INR pricing</span>
-              </div>
-            </div>
           </section>
         </div>
 
@@ -815,6 +887,209 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
           </section>
         )}
       </main>
+
+      {imageZoomOpen && images[activeImageIdx] && (
+        <div
+          className="fixed inset-0 z-[70] flex touch-none items-center justify-center overflow-hidden bg-black/95 p-4 sm:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${product.title} image viewer`}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setImageZoomOpen(false);
+          }}
+          onTouchStart={(event) => {
+            const first = event.touches[0];
+            const distance = event.touches.length > 1
+              ? Math.hypot(
+                  event.touches[0].clientX - event.touches[1].clientX,
+                  event.touches[0].clientY - event.touches[1].clientY
+                )
+              : 0;
+            touchStartRef.current = { x: first.clientX, distance, scale: imageZoomScale };
+          }}
+          onTouchMove={(event) => {
+            const start = touchStartRef.current;
+            if (!start || event.touches.length < 2 || start.distance === 0) return;
+            event.preventDefault();
+            const distance = Math.hypot(
+              event.touches[0].clientX - event.touches[1].clientX,
+              event.touches[0].clientY - event.touches[1].clientY
+            );
+            setImageZoomScale(Math.min(4, Math.max(1, start.scale * distance / start.distance)));
+          }}
+          onTouchEnd={(event) => {
+            const start = touchStartRef.current;
+            touchStartRef.current = null;
+            if (!start || start.distance > 0 || imageZoomScale > 1.05 || !event.changedTouches[0]) return;
+            const deltaX = event.changedTouches[0].clientX - start.x;
+            if (Math.abs(deltaX) < 45 || images.length < 2) return;
+            setImageZoomScale(1);
+            setActiveImageIdx((index) =>
+              deltaX < 0 ? (index + 1) % images.length : (index - 1 + images.length) % images.length
+            );
+          }}
+        >
+          <button
+            type="button"
+            aria-label="Close image viewer"
+            onClick={() => setImageZoomOpen(false)}
+            className="absolute right-4 top-4 z-10 rounded-full border border-white/15 bg-zinc-900/80 p-3 text-white hover:bg-zinc-800"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={images[activeImageIdx]}
+            alt={`${product.title} — full screen view ${activeImageIdx + 1}`}
+            draggable={false}
+            className="max-h-full max-w-full select-none object-contain transition-transform duration-100"
+            style={{ transform: `scale(${imageZoomScale})` }}
+            onClick={(event) => event.stopPropagation()}
+          />
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous image"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setImageZoomScale(1);
+                  setActiveImageIdx((index) => (index - 1 + images.length) % images.length);
+                }}
+                className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-zinc-900/80 p-3 text-white hover:bg-zinc-800 sm:left-6"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next image"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setImageZoomScale(1);
+                  setActiveImageIdx((index) => (index + 1) % images.length);
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-zinc-900/80 p-3 text-white hover:bg-zinc-800 sm:right-6"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </>
+          )}
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-zinc-900/85 p-1.5 text-xs text-white">
+            <button
+              type="button"
+              aria-label="Zoom out"
+              onClick={() => setImageZoomScale((scale) => Math.max(1, scale - 0.5))}
+              className="rounded-full px-2.5 py-1 hover:bg-white/10"
+            >
+              −
+            </button>
+            <span className="min-w-12 text-center tabular-nums">
+              {images.length > 1 ? `${activeImageIdx + 1} / ${images.length} · ` : ''}{Math.round(imageZoomScale * 100)}%
+            </span>
+            <button
+              type="button"
+              aria-label="Zoom in"
+              onClick={() => setImageZoomScale((scale) => Math.min(4, scale + 0.5))}
+              className="rounded-full px-2.5 py-1 hover:bg-white/10"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      )}
+
+      {cartOpen && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
+          onClick={() => setCartOpen(false)}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="product-cart-title"
+            className="flex h-full w-full max-w-md flex-col border-l border-white/10 bg-zinc-950"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+              <h2 id="product-cart-title" className="text-base font-bold">Shopping Bag ({cartCount})</h2>
+              <button
+                type="button"
+                aria-label="Close shopping bag"
+                onClick={() => setCartOpen(false)}
+                className="rounded-full px-3 py-1 text-sm text-zinc-400 hover:bg-white/10 hover:text-white"
+              >
+                Close
+              </button>
+            </div>
+            <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+              {cartItems.length === 0 ? (
+                <p className="py-12 text-center text-sm text-zinc-400">Your bag is empty.</p>
+              ) : (
+                cartItems.map((item) => {
+                  const key = item.variant_key ?? buildVariantKey(
+                    item.product_id,
+                    item.selected_size ?? null,
+                    item.selected_color ?? null
+                  );
+                  return (
+                    <div key={key} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-900">
+                        {item.image && <img src={item.image} alt={item.title} className="h-full w-full object-cover" />}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold">{item.title}</p>
+                        <p className="mt-1 text-xs text-zinc-400">Qty {item.quantity} · ₹{(item.price_inr * item.quantity).toLocaleString('en-IN')}</p>
+                        <div className="mt-2 inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            aria-label={`Decrease ${item.title} quantity`}
+                            onClick={() => updateCartLineQuantity(key, -1)}
+                            className="rounded-lg border border-white/10 bg-zinc-950 p-1 text-zinc-300 hover:border-white/25"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="w-5 text-center font-mono text-xs tabular-nums">{item.quantity}</span>
+                          <button
+                            type="button"
+                            aria-label={`Increase ${item.title} quantity`}
+                            onClick={() => updateCartLineQuantity(key, 1)}
+                            className="rounded-lg border border-white/10 bg-zinc-950 p-1 text-zinc-300 hover:border-white/25"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeCartLine(key)}
+                        className="text-xs text-zinc-400 hover:text-white"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+            <div className="space-y-3 border-t border-white/10 p-5">
+              <div className="flex justify-between text-sm font-semibold">
+                <span>Subtotal</span>
+                <span>₹{cartItems.reduce((sum, item) => sum + item.price_inr * item.quantity, 0).toLocaleString('en-IN')}</span>
+              </div>
+              <button
+                type="button"
+                disabled={cartItems.length === 0}
+                onClick={() => {
+                  window.localStorage.setItem(OPEN_CHECKOUT_KEY, '1');
+                  router.push('/?checkout=1');
+                }}
+                className="w-full rounded-2xl bg-indigo-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Continue to checkout
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       <SiteFooter />
     </div>

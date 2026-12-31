@@ -878,7 +878,7 @@ export default function AdminDashboardClient({
             </div>
           ) : (
             <div className="px-2 text-xs text-zinc-400">
-              Manage pricing, atomic stock counts, device photos, and variant options.
+              Manage pricing, stock counts, product photos, and variant options.
             </div>
           )}
 
