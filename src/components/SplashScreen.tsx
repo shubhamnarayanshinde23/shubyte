@@ -8,13 +8,37 @@ export default function SplashScreen() {
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
+    let exitTimer = 0;
+    let hideTimer = 0;
+    let safetyTimer = 0;
+    const startedAt = Date.now();
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const exitTimer = window.setTimeout(() => setExiting(true), reducedMotion ? 50 : 1050);
-    const hideTimer = window.setTimeout(() => setVisible(false), reducedMotion ? 150 : 1500);
+
+    const finishLoading = () => {
+      const minimumVisibleTime = reducedMotion ? 150 : 700;
+      const remaining = Math.max(0, minimumVisibleTime - (Date.now() - startedAt));
+      window.clearTimeout(safetyTimer);
+      exitTimer = window.setTimeout(() => {
+        setExiting(true);
+        hideTimer = window.setTimeout(() => setVisible(false), reducedMotion ? 100 : 500);
+      }, remaining);
+    };
+
+    const onWindowLoad = () => {
+      void document.fonts.ready.then(finishLoading);
+    };
+
+    if (document.readyState === 'complete') onWindowLoad();
+    else window.addEventListener('load', onWindowLoad, { once: true });
+
+    // Avoid leaving the app covered forever if a third-party asset stalls.
+    safetyTimer = window.setTimeout(finishLoading, 10_000);
 
     return () => {
+      window.removeEventListener('load', onWindowLoad);
       window.clearTimeout(exitTimer);
       window.clearTimeout(hideTimer);
+      window.clearTimeout(safetyTimer);
     };
   }, []);
 

@@ -91,10 +91,22 @@ export default function StorefrontClient({ initialProducts }: Props) {
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const highlightsVideoRef = useRef<HTMLVideoElement>(null);
-  const [highlightsVideoPlaying, setHighlightsVideoPlaying] = useState(true);
+  const [highlightsVideoPlaying, setHighlightsVideoPlaying] = useState(false);
 
   useEffect(() => {
-    if (highlightsVideoRef.current) highlightsVideoRef.current.playbackRate = 0.7;
+    const video = highlightsVideoRef.current;
+    if (!video) return;
+
+    video.playbackRate = 0.7;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        void video.play().catch(() => setHighlightsVideoPlaying(false));
+        observer.disconnect();
+      }
+    }, { rootMargin: '160px' });
+
+    observer.observe(video);
+    return () => observer.disconnect();
   }, []);
 
   const [cart, setCart] = useState<OrderItem[]>([]);
@@ -439,7 +451,7 @@ export default function StorefrontClient({ initialProducts }: Props) {
                 <div aria-hidden="true" className="absolute -bottom-5 left-5 h-24 w-24 rounded-full bg-lime-300/70 blur-2xl sm:-bottom-8 sm:left-10 sm:h-40 sm:w-40" />
                 <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-[#e6e3dc] p-2.5 shadow-[0_38px_100px_-45px_rgba(38,32,53,0.42)] sm:rounded-[2.6rem] sm:p-3.5">
                   <Link href={`/products/${heroProduct.slug}`} className="group relative block aspect-[1.12/1] overflow-hidden rounded-[1.55rem] bg-gradient-to-br from-[#dad4e7] via-[#ebe9e2] to-[#dce9c5] sm:rounded-[2rem]">
-                    {heroProduct.images?.[0] ? <motion.img key={heroProduct.id} initial={{ scale: 1.09, opacity: 0.5 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7 }} src={heroProduct.images[0]} alt={heroProduct.title} className="h-full w-full object-cover mix-blend-multiply transition duration-700 group-hover:scale-[1.04]" /> : <div className="flex h-full items-center justify-center text-sm text-black/40">Your next favorite goes here</div>}
+                    {heroProduct.images?.[0] ? <motion.img key={heroProduct.id} initial={{ scale: 1.09, opacity: 0.5 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7 }} src={heroProduct.images[0]} alt={heroProduct.title} loading="eager" fetchPriority="high" decoding="async" className="h-full w-full object-cover mix-blend-multiply transition duration-700 group-hover:scale-[1.04]" /> : <div className="flex h-full items-center justify-center text-sm text-black/40">Your next favorite goes here</div>}
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-white/10" />
                     <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-black/70 shadow backdrop-blur sm:left-6 sm:top-6"><Sparkles className="h-3.5 w-3.5 text-violet-600" />In the spotlight</span>
                     {heroProduct.compare_at_inr && heroProduct.compare_at_inr > heroProduct.price_inr && <span className="absolute right-4 top-4 rounded-full bg-lime-300 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-[#171817] sm:right-6 sm:top-6">Save {Math.round(((heroProduct.compare_at_inr - heroProduct.price_inr) / heroProduct.compare_at_inr) * 100)}%</span>}
@@ -461,7 +473,7 @@ export default function StorefrontClient({ initialProducts }: Props) {
             )}
           </div>
 
-          {!hasActiveFilters && featuredProducts.length > 1 && <div className="mt-12 grid gap-3 sm:grid-cols-3 lg:mt-16">{featuredProducts.map((item, index) => <Link key={item.id} href={`/products/${item.slug}`} className="group flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white/70 p-3.5 transition hover:-translate-y-1 hover:border-violet-200 hover:bg-white hover:shadow-xl hover:shadow-violet-900/[0.06]"><span className="font-mono text-[10px] font-bold text-violet-500">0{index + 1}</span><div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#eae8e2]">{item.images?.[0] && <img src={item.images[0]} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />}</div><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{item.title}</p><p className="mt-1 text-[11px] font-medium text-black/40">₹{item.price_inr.toLocaleString('en-IN')} · Spotlight</p></div><ArrowUpRight className="h-4 w-4 text-black/25 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-violet-700" /></Link>)}</div>}
+          {!hasActiveFilters && featuredProducts.length > 1 && <div className="mt-12 grid gap-3 sm:grid-cols-3 lg:mt-16">{featuredProducts.map((item, index) => <Link key={item.id} href={`/products/${item.slug}`} className="group flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white/70 p-3.5 transition hover:-translate-y-1 hover:border-violet-200 hover:bg-white hover:shadow-xl hover:shadow-violet-900/[0.06]"><span className="font-mono text-[10px] font-bold text-violet-500">0{index + 1}</span><div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#eae8e2]">{item.images?.[0] && <img src={item.images[0]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />}</div><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{item.title}</p><p className="mt-1 text-[11px] font-medium text-black/40">₹{item.price_inr.toLocaleString('en-IN')} · Spotlight</p></div><ArrowUpRight className="h-4 w-4 text-black/25 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-violet-700" /></Link>)}</div>}
         </section>
 
         <section id="highlights" aria-labelledby="highlights-title" className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-7 sm:pb-20 lg:px-10">
@@ -471,7 +483,7 @@ export default function StorefrontClient({ initialProducts }: Props) {
           </div>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,1fr)] lg:items-stretch lg:gap-6">
             <div className="relative mx-auto w-[min(62vw,220px)] overflow-hidden rounded-[1.8rem] border border-black/[0.07] bg-[#171817] shadow-[0_20px_55px_-30px_rgba(38,32,53,0.4)] lg:mx-0 lg:w-full lg:max-w-[300px] lg:justify-self-center">
-              <video ref={highlightsVideoRef} onPlay={() => setHighlightsVideoPlaying(true)} onPause={() => setHighlightsVideoPlaying(false)} className="aspect-[9/16] h-full w-full object-cover" autoPlay muted loop playsInline preload="metadata" aria-label="Introductory video about Shubyte">
+              <video ref={highlightsVideoRef} onPlay={() => setHighlightsVideoPlaying(true)} onPause={() => setHighlightsVideoPlaying(false)} className="aspect-[9/16] h-full w-full object-cover" muted loop playsInline preload="none" aria-label="Introductory video about Shubyte">
                 <source src={HIGHLIGHTS_VIDEO_URL} type="video/mp4" />
                 Your browser does not support the video player.
               </video>
@@ -484,9 +496,9 @@ export default function StorefrontClient({ initialProducts }: Props) {
                 {highlightsVideoPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               </button>
             </div>
-            <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 lg:gap-6 lg:pb-1">
-              {storeHighlights.map(({ number, title, description, image, alt, icon: Icon }) => <Link href="#catalog-grid" key={number} className={`relative flex h-[500px] w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.7rem] border border-black/[0.07] shadow-[0_12px_34px_rgba(25,23,30,0.12)] transition-transform duration-300 hover:-translate-y-1 sm:h-[530px] sm:w-[320px] lg:h-[580px] lg:w-[min(31vw,350px)] lg:rounded-[2rem] ${image ? 'bg-[#111827]' : 'bg-white/80 p-6 sm:p-7 lg:p-8'}`}>
-                {image ? <img src={image} alt={alt ?? title} className="h-full w-full object-contain" /> : <><div className="flex items-center justify-between"><span className="font-mono text-[10px] font-bold tracking-widest text-violet-500">{number}</span><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-100 text-violet-700"><Icon className="h-4 w-4" /></span></div><div className="mt-auto pt-8"><h3 className="text-lg font-black leading-tight tracking-[-0.03em] sm:text-xl">{title}</h3><p className="mt-2 text-xs leading-5 text-black/50 sm:text-sm sm:leading-6">{description}</p></div></>}
+            <div className="mx-auto flex w-full max-w-[350px] snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 md:mx-0 md:max-w-none md:grid md:grid-cols-2 md:overflow-visible lg:grid-cols-4 lg:gap-6 lg:pb-1">
+              {storeHighlights.map(({ number, title, description, image, alt, icon: Icon }) => <Link href="#catalog-grid" key={number} className={`relative flex aspect-[9/16] w-full max-w-[350px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.7rem] border border-black/[0.07] shadow-[0_12px_34px_rgba(25,23,30,0.12)] transition-transform duration-300 hover:-translate-y-1 md:max-w-none md:w-auto lg:rounded-[2rem] ${image ? 'bg-[#111827]' : 'bg-white/80 p-6 sm:p-7 lg:p-8'}`}>
+                {image ? <img src={image} alt={alt ?? title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : <><div className="flex items-center justify-between"><span className="font-mono text-[10px] font-bold tracking-widest text-violet-500">{number}</span><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-100 text-violet-700"><Icon className="h-4 w-4" /></span></div><div className="mt-auto pt-8"><h3 className="text-lg font-black leading-tight tracking-[-0.03em] sm:text-xl">{title}</h3><p className="mt-2 text-xs leading-5 text-black/50 sm:text-sm sm:leading-6">{description}</p></div></>}
               </Link>)}
             </div>
           </div>
@@ -512,7 +524,7 @@ export default function StorefrontClient({ initialProducts }: Props) {
             const soldOut = product.stock <= 0;
             const discountPct = product.compare_at_inr && product.compare_at_inr > product.price_inr ? Math.round(((product.compare_at_inr - product.price_inr) / product.compare_at_inr) * 100) : null;
             return <motion.article layout key={product.id} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: Math.min(index * 0.045, 0.3) }} whileHover={{ y: -7, rotateX: 1.5, rotateY: -1.5 }} whileTap={{ scale: 0.985 }} style={{ transformPerspective: 1000, transformStyle: 'preserve-3d' }} className="group relative grid grid-cols-[7rem_minmax(0,1fr)] gap-y-2 overflow-hidden rounded-3xl border border-black/[0.06] bg-white shadow-[0_8px_28px_rgba(25,23,30,0.035)] transition-shadow duration-300 hover:border-violet-200 hover:shadow-[0_28px_70px_-28px_rgba(74,48,120,0.25)] sm:flex sm:flex-col sm:gap-y-0 sm:rounded-[1.7rem]">
-              <Link href={`/products/${product.slug}`} className="contents sm:block"><div className="relative row-span-2 m-2.5 aspect-square overflow-hidden rounded-2xl bg-gradient-to-br from-[#efede7] to-[#e7e2ef] sm:m-3 sm:aspect-[1.12/0.92] sm:rounded-[1.45rem]">{imageUrl ? <img src={imageUrl} alt={product.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.055]" /> : <div className="flex h-full items-center justify-center text-xs font-semibold text-black/30">Image coming soon</div>}<div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-white/10" />
+              <Link href={`/products/${product.slug}`} className="contents sm:block"><div className="relative row-span-2 m-2.5 aspect-square overflow-hidden rounded-2xl bg-gradient-to-br from-[#efede7] to-[#e7e2ef] sm:m-3 sm:aspect-[1.12/0.92] sm:rounded-[1.45rem]">{imageUrl ? <img src={imageUrl} alt={product.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.055]" /> : <div className="flex h-full items-center justify-center text-xs font-semibold text-black/30">Image coming soon</div>}<div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-white/10" />
                 <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">{discountPct && <span className="rounded-full bg-lime-300 px-2.5 py-1 text-[10px] font-black text-[#171817]">-{discountPct}%</span>}{product.is_featured && <span className="rounded-full border border-white/50 bg-white/85 px-2.5 py-1 text-[10px] font-bold text-violet-800 backdrop-blur">Staff pick</span>}</div>{soldOut && <span className="absolute right-3 top-3 rounded-full bg-[#171817]/85 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur">Sold out</span>}
                 <span className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-white text-[#171817] opacity-0 shadow-lg transition duration-300 group-hover:translate-y-0 group-hover:opacity-100"><ArrowUpRight className="h-4 w-4" /></span></div>
                 <div className="min-w-0 px-2 pb-1 pt-3 sm:px-5 sm:pb-3 sm:pt-1"><div className="flex items-center justify-between gap-2"><span className="truncate text-[9px] font-black uppercase tracking-[0.12em] text-violet-700 sm:text-[10px] sm:tracking-[0.16em]">{product.category}{product.subcategory ? ` · ${product.subcategory}` : ''}</span><span className="hidden shrink-0 text-[10px] font-semibold text-black/35 sm:inline">{product.stock > 0 ? 'Ready to ship' : 'Unavailable'}</span></div><h3 className="mt-1.5 line-clamp-2 text-base font-black tracking-[-0.03em] transition group-hover:text-violet-800 sm:mt-2 sm:line-clamp-1 sm:text-lg">{product.title}</h3>{product.description && <p className="mt-1 line-clamp-2 text-xs leading-4 text-black/48 sm:mt-1 sm:min-h-10 sm:text-xs sm:leading-5">{product.description}</p>}</div></Link>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171817" />
+    <title>You’re offline · Shubyte</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { min-height: 100vh; margin: 0; display: grid; place-items: center; overflow: hidden; padding: 24px; color: #fff; background: #171817; font-family: Inter, ui-sans-serif, system-ui, sans-serif; text-align: center; }
+      main { width: min(100%, 440px); position: relative; z-index: 1; }
+      .orbit { width: 190px; aspect-ratio: 1; margin: 0 auto 34px; display: grid; place-items: center; position: relative; border: 1px solid #ffffff16; border-radius: 50%; animation: breathe 3s ease-in-out infinite; }
+      .orbit::before, .orbit::after { content: ''; position: absolute; inset: 15px; border: 1px dashed #c4b5fd55; border-radius: 50%; animation: spin 15s linear infinite; }
+      .orbit::after { inset: 32px; border-style: solid; border-color: #d9f99d25; animation-direction: reverse; animation-duration: 20s; }
+      .signal { width: 86px; height: 86px; display: grid; place-items: center; border: 1px solid #c4b5fd88; border-radius: 27px; color: #d9f99d; background: linear-gradient(145deg,#8b5cf644,#a3e63512); box-shadow: 0 0 65px #8b5cf633; animation: bob 2.4s ease-in-out infinite; }
+      .signal svg { width: 38px; height: 38px; }
+      h1 { margin: 0; font-size: clamp(2rem, 8vw, 3rem); letter-spacing: -.065em; line-height: 1; }
+      p { margin: 17px auto 0; max-width: 340px; color: #ffffff9c; font-size: 15px; line-height: 1.65; }
+      a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 28px; padding: 0 22px; border-radius: 999px; color: #171817; background: #d9f99d; font-size: 14px; font-weight: 750; text-decoration: none; transition: transform .2s ease, background .2s ease; }
+      a:hover { transform: translateY(-2px); background: #c8f47b; }
+      .glow { position: fixed; width: 400px; height: 400px; left: 50%; top: 45%; transform: translate(-50%,-50%); border-radius: 50%; background: #7c3aed20; filter: blur(80px); pointer-events: none; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes breathe { 50% { transform: scale(1.04); opacity: .8; } }
+      @keyframes bob { 50% { transform: translateY(-7px) rotate(2deg); } }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+    </style>
+  </head>
+  <body>
+    <div class="glow" aria-hidden="true"></div>
+    <main>
+      <div class="orbit" aria-hidden="true">
+        <div class="signal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15.5 15.5 0 0 1 20 0M5.5 12.3a10.2 10.2 0 0 1 13 0M9.2 15.8a4.7 4.7 0 0 1 5.6 0M12 20h.01"/><path d="m3 3 18 18"/></svg>
+        </div>
+      </div>
+      <h1>You’re offline.</h1>
+      <p>This product needs a connection to load. Reconnect to the internet and give it another try.</p>
+      <a href="/">Back to Shubyte</a>
+    </main>
+  </body>
+</html>

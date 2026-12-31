@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { CheckoutProvider } from '@/components/CheckoutProvider';
 import SplashScreen from '@/components/SplashScreen';
+import OfflineSupport from '@/components/OfflineSupport';
 import './globals.css';
 import { CartSyncBridge } from '@/components/CartSyncBridge';
 
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body suppressHydrationWarning className="min-h-screen bg-white font-sans text-neutral-950 antialiased selection:bg-neutral-950 selection:text-white">
         <CheckoutProvider>
           <CartSyncBridge />
+          <OfflineSupport />
           {children}
           <SplashScreen />
         </CheckoutProvider>
