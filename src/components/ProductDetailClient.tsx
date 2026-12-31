@@ -400,29 +400,29 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
         : 'Add to Bag';
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="relative min-h-screen overflow-x-clip bg-[#f4f3ef] text-[#171817] selection:bg-violet-200 selection:text-violet-950">
       {/* Ambient Radial Mesh */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 -z-0 h-[480px] bg-[radial-gradient(ellipse_65%_50%_at_50%_-10%,rgba(99,102,241,0.22),rgba(16,185,129,0.06)_45%,transparent_75%)]"
+        className="pointer-events-none fixed inset-x-0 top-0 -z-0 h-[480px] bg-[radial-gradient(ellipse_65%_50%_at_50%_-10%,rgba(139,92,246,0.13),rgba(190,242,100,0.08)_45%,transparent_75%)]"
       />
 
       {/* Sticky Glass Header */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-zinc-950/75 backdrop-blur-2xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3.5 sm:gap-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-black/[0.07] bg-[#f4f3ef]/85 backdrop-blur-2xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3.5 sm:gap-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link href="/" className="flex shrink-0 items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/15 text-indigo-300 shadow-[0_0_24px_rgba(99,102,241,0.25)]">
-                <Zap className="h-4 w-4" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-[1rem] bg-[#171817] text-lime-300 shadow-lg shadow-black/10">
+                <Zap className="h-4 w-4 fill-current" />
               </span>
-              <span className="text-lg font-bold tracking-tight">
-                Shu<span className="text-indigo-400">byte</span>
+              <span className="text-lg font-black tracking-[-0.06em]">
+                shu<span className="text-violet-700">byte</span><span className="text-lime-600">.</span>
               </span>
             </Link>
-            <span className="hidden text-zinc-700 sm:inline">/</span>
+            <span className="hidden text-black/20 sm:inline">/</span>
             <Link
               href="/"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white sm:px-3.5"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/70 px-2.5 py-1.5 text-xs font-bold text-black/60 transition hover:border-violet-300 hover:bg-white hover:text-violet-800 sm:px-3.5"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Catalog</span>
@@ -432,22 +432,22 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <Link
               href="/orders"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white sm:px-3.5"
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/70 px-2 py-1.5 text-xs font-bold text-black/60 transition hover:border-violet-300 hover:bg-white hover:text-violet-800 sm:px-3.5"
             >
-              <Package className="h-3.5 w-3.5 text-indigo-400" />
+              <Package className="h-3.5 w-3.5 text-violet-700" />
               <span className="hidden sm:inline">My Orders</span>
             </Link>
             <Link
               href={isSignedIn ? '/profile' : '/login?next=/profile'}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white sm:px-3.5"
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/70 px-2 py-1.5 text-xs font-bold text-black/60 transition hover:border-violet-300 hover:bg-white hover:text-violet-800 sm:px-3.5"
             >
-              <User className="h-3.5 w-3.5 text-indigo-400" />
+              <User className="h-3.5 w-3.5 text-violet-700" />
               <span className="hidden sm:inline">{isSignedIn ? 'Profile' : 'Sign In'}</span>
             </Link>
             {isAdmin && (
               <Link
                 href="/admin"
-                className="rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3.5 py-1.5 text-xs font-medium text-indigo-200 transition hover:border-indigo-300/50 hover:bg-indigo-500/25 hover:text-white"
+                className="rounded-full border border-violet-200 bg-violet-50 px-3.5 py-1.5 text-xs font-bold text-violet-800 transition hover:border-violet-300 hover:bg-violet-100"
               >
                 Admin
               </Link>
@@ -455,11 +455,11 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-indigo-100 sm:gap-2 sm:px-3.5"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#171817] px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-violet-700 sm:gap-2 sm:px-3.5"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               <span>Bag</span>
-              <span className="rounded-full bg-zinc-950 px-1.5 py-0.5 font-mono text-[10px] text-white tabular-nums">
+              <span className="rounded-full bg-lime-300 px-1.5 py-0.5 font-mono text-[10px] text-[#171817] tabular-nums">
                 {cartCount}
               </span>
             </button>
@@ -467,11 +467,11 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-7xl px-6 py-10 pb-20">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 pb-20 sm:px-6 sm:py-9 lg:px-8">
+        <div className="grid gap-7 lg:grid-cols-12 lg:items-start lg:gap-9">
           {/* Image Gallery */}
           <section className="space-y-4 lg:col-span-6">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/[0.08] bg-zinc-900/60 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
+            <div className="group relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-black/[0.07] bg-gradient-to-br from-white via-[#eeece7] to-violet-100/70 shadow-[0_28px_70px_-45px_rgba(23,24,23,0.35)]">
               {images[activeImageIdx] ? (
                 <button
                   type="button"
@@ -485,41 +485,39 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                   <img
                     src={images[activeImageIdx]}
                     alt={`${product.title} — view ${activeImageIdx + 1}`}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain p-4 transition duration-500 group-hover:scale-[1.025] sm:p-7"
                   />
                 </button>
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-sm text-zinc-500">
+                <div className="flex h-full w-full items-center justify-center text-sm font-medium text-black/35">
                   No product image available
                 </div>
               )}
 
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-transparent to-transparent" />
-
               <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
                 {product.is_featured && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/30 bg-zinc-950/80 px-3 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur">
-                    <Sparkles className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-white/90 px-3 py-1.5 text-[11px] font-bold text-violet-800 shadow-sm backdrop-blur">
+                    <Sparkles className="h-3.5 w-3.5 text-violet-600" />
                     Spotlight
                   </span>
                 )}
                 {discountPct && (
-                  <span className="rounded-full bg-emerald-400 px-2.5 py-1 font-mono text-[11px] font-bold text-zinc-950 tabular-nums">
+                  <span className="rounded-full bg-lime-300 px-2.5 py-1 font-mono text-[11px] font-black text-[#171817] tabular-nums">
                     -{discountPct}%
                   </span>
                 )}
               </div>
 
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] text-zinc-300">
-                <span className="rounded-full border border-white/10 bg-zinc-950/75 px-3 py-1 font-mono backdrop-blur">
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] text-black/60">
+                <span className="max-w-[48%] truncate rounded-full border border-black/[0.07] bg-white/90 px-3 py-1.5 font-mono shadow-sm backdrop-blur">
                   {product.slug}
                 </span>
-                <span className="mr-auto ml-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-zinc-950/75 px-2.5 py-1 backdrop-blur">
-                  <ZoomIn className="h-3.5 w-3.5" />
+                <span className="mr-auto ml-2 inline-flex items-center gap-1 rounded-full border border-black/[0.07] bg-white/90 px-2.5 py-1.5 shadow-sm backdrop-blur">
+                  <ZoomIn className="h-3.5 w-3.5 text-violet-700" />
                   <span className="hidden sm:inline">Tap to zoom</span>
                 </span>
                 {images.length > 0 && (
-                  <span className="rounded-full border border-white/10 bg-zinc-950/75 px-2.5 py-1 font-mono tabular-nums backdrop-blur">
+                  <span className="rounded-full border border-black/[0.07] bg-white/90 px-2.5 py-1.5 font-mono shadow-sm tabular-nums backdrop-blur">
                     {activeImageIdx + 1} / {images.length}
                   </span>
                 )}
@@ -539,8 +537,8 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                       aria-label={`Select image ${idx + 1}`}
                       className={`h-20 w-20 shrink-0 snap-start overflow-hidden rounded-2xl border transition ${
                         selected
-                          ? 'border-indigo-400 ring-2 ring-indigo-500/40'
-                          : 'border-white/10 opacity-65 hover:border-white/25 hover:opacity-100'
+                          ? 'border-violet-500 ring-2 ring-violet-500/20'
+                          : 'border-black/[0.08] opacity-65 hover:border-violet-300 hover:opacity-100'
                       }`}
                     >
                       <img src={url} alt="" className="h-full w-full object-cover" />
@@ -553,21 +551,21 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
           </section>
 
           {/* Product Info, Variants & Actions */}
-          <section className="space-y-6 lg:col-span-6">
+          <section className="space-y-5 lg:col-span-6">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 font-medium capitalize text-indigo-200">
+              <span className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 font-bold capitalize text-violet-800">
                 {product.category}
               </span>
               {product.subcategory && (
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-zinc-300">
+                <span className="rounded-full border border-black/[0.08] bg-white/75 px-3 py-1.5 font-semibold text-black/55">
                   {product.subcategory}
                 </span>
               )}
               <span
                 className={`rounded-full border px-3 py-1 font-mono text-[11px] font-medium tabular-nums ${
                   outOfStock
-                    ? 'border-rose-400/30 bg-rose-500/15 text-rose-200'
-                    : 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
+                    ? 'border-rose-200 bg-rose-50 text-rose-700'
+                    : 'border-emerald-200 bg-emerald-50 text-emerald-700'
                 }`}
               >
                 {outOfStock ? 'OUT OF STOCK' : `${product.stock} UNITS READY`}
@@ -575,32 +573,32 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
             </div>
 
             <div>
-              <h1 className="text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+              <h1 className="text-3xl font-black leading-[1.05] tracking-[-0.055em] text-[#171817] sm:text-5xl">
                 {product.title}
               </h1>
 
-              <div className="mt-4 flex flex-wrap items-baseline justify-between gap-4 rounded-2xl border border-white/[0.08] bg-zinc-900/50 px-5 py-4 backdrop-blur">
+              <div className="mt-4 flex flex-wrap items-baseline justify-between gap-4 rounded-[1.5rem] border border-black/[0.07] bg-white/90 px-5 py-4 shadow-[0_14px_40px_-32px_rgba(23,24,23,0.45)]">
                 <div className="flex flex-wrap items-baseline gap-3">
-                  <span className="font-mono text-3xl font-bold text-white tabular-nums">
+                  <span className="font-mono text-3xl font-black tracking-tight text-[#171817] tabular-nums">
                     ₹{product.price_inr.toLocaleString('en-IN')}
                   </span>
                   {product.compare_at_inr && product.compare_at_inr > product.price_inr && (
-                    <span className="font-mono text-sm text-zinc-500 line-through tabular-nums">
+                    <span className="font-mono text-sm font-medium text-black/35 line-through tabular-nums">
                       ₹{product.compare_at_inr.toLocaleString('en-IN')}
                     </span>
                   )}
                   {discountPct && (
-                    <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-emerald-300 tabular-nums">
+                    <span className="rounded-full bg-lime-100 px-2.5 py-1 font-mono text-xs font-bold text-lime-900 tabular-nums">
                       Save {discountPct}%
                     </span>
                   )}
                 </div>
 
                 <div className="text-right">
-                  <div className="text-[10px] uppercase tracking-wider text-zinc-500">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-black/35">
                     Selection Total
                   </div>
-                  <div className="font-mono text-sm font-semibold text-indigo-300 tabular-nums">
+                  <div className="font-mono text-sm font-bold text-violet-700 tabular-nums">
                     ₹{lineTotalInr.toLocaleString('en-IN')}
                   </div>
                 </div>
@@ -608,19 +606,19 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
             </div>
 
             {product.description && (
-              <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
+              <p className="max-w-2xl text-sm leading-7 text-black/60 sm:text-base">
                 {product.description}
               </p>
             )}
 
             {/* Color & Size Variant Selectors */}
             {(colorOptions.length > 0 || sizeOptions.length > 0) && (
-              <div className="space-y-4 rounded-3xl border border-white/[0.08] bg-zinc-900/45 p-5 backdrop-blur">
+              <div className="space-y-4 rounded-[1.6rem] border border-black/[0.07] bg-white/80 p-5 shadow-sm">
                 {colorOptions.length > 0 && (
                   <div>
                     <div className="mb-2.5 flex items-center justify-between text-xs">
-                      <span className="font-medium text-zinc-400">Color</span>
-                      <span className="font-mono text-zinc-200">{activeSelectedColor}</span>
+                      <span className="font-bold text-black/45">Color</span>
+                      <span className="font-mono font-semibold text-black/80">{activeSelectedColor}</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {colorOptions.map((color) => {
@@ -633,8 +631,8 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                             onClick={() => setSelectedColor(color)}
                             className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
                               active
-                                ? 'border-indigo-400 bg-indigo-500/15 text-white ring-1 ring-indigo-400/40'
-                                : 'border-white/10 bg-zinc-950/75 text-zinc-300 hover:border-white/25 hover:text-white'
+                                ? 'border-violet-500 bg-violet-50 text-violet-800 ring-1 ring-violet-500/20'
+                                : 'border-black/[0.08] bg-[#f7f6f2] text-black/60 hover:border-violet-300 hover:text-violet-800'
                             }`}
                           >
                             {swatch && (
@@ -654,8 +652,8 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                 {sizeOptions.length > 0 && (
                   <div>
                     <div className="mb-2.5 flex items-center justify-between text-xs">
-                      <span className="font-medium text-zinc-400">Size</span>
-                      <span className="font-mono text-zinc-200">{activeSelectedSize}</span>
+                      <span className="font-bold text-black/45">Size</span>
+                      <span className="font-mono font-semibold text-black/80">{activeSelectedSize}</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {sizeOptions.map((size) => {
@@ -667,8 +665,8 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                             onClick={() => setSelectedSize(size)}
                             className={`min-w-[3.25rem] rounded-xl border px-3.5 py-2 font-mono text-xs font-semibold transition ${
                               active
-                                ? 'border-indigo-400 bg-indigo-500/15 text-white ring-1 ring-indigo-400/40'
-                                : 'border-white/10 bg-zinc-950/75 text-zinc-300 hover:border-white/25 hover:text-white'
+                                ? 'border-violet-500 bg-violet-50 text-violet-800 ring-1 ring-violet-500/20'
+                                : 'border-black/[0.08] bg-[#f7f6f2] text-black/60 hover:border-violet-300 hover:text-violet-800'
                             }`}
                           >
                             {size}
@@ -684,13 +682,13 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
             {/* Quantity + Cart-Aware Bag CTA + Direct Buy Now */}
             <div className="space-y-3 pt-1">
               <div className="flex flex-wrap items-center gap-3">
-                <div className="inline-flex items-center rounded-2xl border border-white/10 bg-zinc-900/70 p-1">
+                <div className="inline-flex items-center rounded-2xl border border-black/[0.08] bg-white p-1 shadow-sm">
                   <button
                     type="button"
                     disabled={outOfStock || quantity <= 1}
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     aria-label="Decrease quantity"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-300 transition hover:bg-white/10 disabled:opacity-40"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl text-black/60 transition hover:bg-violet-50 hover:text-violet-700 disabled:opacity-40"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
@@ -702,7 +700,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                     disabled={outOfStock || quantity >= maxQty}
                     onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
                     aria-label="Increase quantity"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-300 transition hover:bg-white/10 disabled:opacity-40"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl text-black/60 transition hover:bg-violet-50 hover:text-violet-700 disabled:opacity-40"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -714,8 +712,8 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                   onClick={handleAddOrUpdateBag}
                   className={`inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border px-5 py-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                     qtyInBagForVariant > 0
-                      ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
-                      : 'border-white/15 bg-white/[0.06] text-white hover:border-white/30 hover:bg-white/[0.12]'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                      : 'border-black/[0.08] bg-white text-[#171817] hover:border-violet-300 hover:bg-violet-50'
                   }`}
                 >
                   {addedFeedback || qtyInBagForVariant > 0 ? (
@@ -731,7 +729,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                 type="button"
                 disabled={outOfStock || buyingNow}
                 onClick={handleBuyNow}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-500 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_28px_rgba(99,102,241,0.35)] transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#171817] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-black/10 transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Zap className="h-4 w-4" />
                 {outOfStock
@@ -742,7 +740,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
               </button>
 
               {qtyInBagForVariant > 0 && (
-                <div className="flex items-center justify-between px-1 text-xs text-zinc-400">
+                <div className="flex items-center justify-between px-1 text-xs text-black/45">
                   <span>
                     {qtyInBagForVariant} already in bag
                     {variantSuffix ? ` for ${variantSuffix}` : ''}.
@@ -750,7 +748,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                   <button
                     type="button"
                     onClick={() => setCartOpen(true)}
-                    className="font-medium text-indigo-300 hover:underline"
+                    className="font-bold text-violet-700 hover:underline"
                   >
                     Review Bag &amp; Checkout →
                   </button>
@@ -759,20 +757,20 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
             </div>
 
             {attributeEntries.length > 0 && (
-              <div className="rounded-3xl border border-white/[0.08] bg-zinc-900/45 p-5 backdrop-blur">
-                <h2 className="mb-3.5 text-xs font-semibold uppercase tracking-widest text-zinc-400">
-                  Specifications &amp; Telemetry
+              <div className="rounded-[1.6rem] border border-black/[0.07] bg-white/80 p-5 shadow-sm">
+                <h2 className="mb-3.5 text-xs font-black uppercase tracking-[0.16em] text-black/40">
+                  Product details
                 </h2>
                 <dl className="grid gap-3 sm:grid-cols-2">
                   {attributeEntries.map(([key, value]) => (
                     <div
                       key={key}
-                      className="rounded-2xl border border-white/[0.06] bg-zinc-950/75 px-4 py-3"
+                      className="rounded-2xl border border-black/[0.06] bg-[#f7f6f2] px-4 py-3"
                     >
-                      <dt className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-black/40">
                         {key.replace(/_/g, ' ')}
                       </dt>
-                      <dd className="mt-1 text-sm font-medium text-zinc-100">
+                      <dd className="mt-1 text-sm font-semibold text-black/80">
                         {formatAttributeValue(value)}
                       </dd>
                     </div>
@@ -786,26 +784,26 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
 
         {/* Related Products by Category */}
         {relatedItems.length > 0 && (
-          <section className="mt-16 border-t border-white/[0.08] pt-12">
+          <section className="mt-16 border-t border-black/[0.08] pt-10 sm:pt-12">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-widest text-indigo-300">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-violet-700">
                   More in {product.category}
                 </p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
+                <h2 className="mt-1 text-3xl font-black tracking-[-0.05em] text-[#171817]">
                   Related products
                 </h2>
               </div>
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/70 px-4 py-2 text-xs font-bold text-black/55 transition hover:border-violet-300 hover:bg-white hover:text-violet-800"
               >
                 Browse full catalog
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
               {relatedItems.map((item) => {
                 const thumb = item.images?.[0];
                 const itemDiscount =
@@ -821,30 +819,31 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                   <Link
                     key={item.id}
                     href={`/products/${item.slug}`}
-                    className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-white/[0.08] bg-zinc-900/45 transition duration-300 hover:-translate-y-0.5 hover:border-indigo-400/35 hover:bg-zinc-900/75"
+                    className="group flex flex-col justify-between overflow-hidden rounded-[1.7rem] border border-black/[0.07] bg-white shadow-[0_12px_35px_-30px_rgba(23,24,23,0.4)] transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-violet-900/[0.07]"
                   >
                     <div>
-                      <div className="relative aspect-[4/3] overflow-hidden bg-zinc-900">
+                      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#efede7] to-[#e7e2ef]">
                         {thumb ? (
                           <img
                             src={thumb}
                             alt={item.title}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-xs text-zinc-500">
+                          <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-black/30">
                             No image
                           </div>
                         )}
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-transparent to-transparent" />
                         <div className="absolute left-3.5 top-3.5 flex items-center gap-1.5">
                           {itemDiscount && (
-                            <span className="rounded-full bg-emerald-400 px-2.5 py-0.5 font-mono text-[11px] font-bold text-zinc-950 tabular-nums">
+                            <span className="rounded-full bg-lime-300 px-2.5 py-1 font-mono text-[11px] font-black text-[#171817] tabular-nums">
                               -{itemDiscount}%
                             </span>
                           )}
                           {item.is_featured && (
-                            <span className="rounded-full border border-white/15 bg-zinc-950/80 px-2.5 py-0.5 text-[11px] font-medium text-amber-300 backdrop-blur">
+                            <span className="rounded-full border border-violet-200 bg-white/90 px-2.5 py-1 text-[11px] font-bold text-violet-800 shadow-sm backdrop-blur">
                               Featured
                             </span>
                           )}
@@ -852,30 +851,30 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                       </div>
 
                       <div className="p-5 pb-2">
-                        <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-zinc-400">
+                        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-black/40">
                           <span>{item.subcategory || item.category}</span>
-                          <span className="font-mono text-zinc-500 tabular-nums">
+                          <span className="font-mono text-black/40 tabular-nums">
                             {item.stock > 0 ? `${item.stock} left` : 'Sold out'}
                           </span>
                         </div>
-                        <h3 className="mt-1.5 line-clamp-1 text-base font-semibold text-white group-hover:text-indigo-200">
+                        <h3 className="mt-1.5 line-clamp-1 text-base font-black text-[#171817] group-hover:text-violet-800">
                           {item.title}
                         </h3>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-white/[0.06] px-5 py-3.5">
+                    <div className="flex items-center justify-between border-t border-black/[0.06] px-5 py-3.5">
                       <div className="flex items-baseline gap-2">
                         <span className="font-mono text-base font-bold text-white tabular-nums">
                           ₹{item.price_inr.toLocaleString('en-IN')}
                         </span>
                         {item.compare_at_inr && item.compare_at_inr > item.price_inr && (
-                          <span className="font-mono text-xs text-zinc-500 line-through tabular-nums">
+                          <span className="font-mono text-xs text-black/35 line-through tabular-nums">
                             ₹{item.compare_at_inr.toLocaleString('en-IN')}
                           </span>
                         )}
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo-300 group-hover:text-indigo-200">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-violet-700 group-hover:text-violet-900">
                         View
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </span>
@@ -1006,23 +1005,23 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
             role="dialog"
             aria-modal="true"
             aria-labelledby="product-cart-title"
-            className="flex h-full w-full max-w-md flex-col border-l border-white/10 bg-zinc-950"
+            className="flex h-full w-full max-w-md flex-col border-l border-black/[0.08] bg-[#f7f6f2] text-[#171817] shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-              <h2 id="product-cart-title" className="text-base font-bold">Shopping Bag ({cartCount})</h2>
+            <div className="flex items-center justify-between border-b border-black/[0.08] bg-white px-5 py-4">
+              <h2 id="product-cart-title" className="text-base font-black tracking-tight">Shopping Bag <span className="font-mono text-violet-700">({cartCount})</span></h2>
               <button
                 type="button"
                 aria-label="Close shopping bag"
                 onClick={() => setCartOpen(false)}
-                className="rounded-full px-3 py-1 text-sm text-zinc-400 hover:bg-white/10 hover:text-white"
+                className="rounded-full px-3 py-1 text-sm font-semibold text-black/45 hover:bg-violet-50 hover:text-violet-800"
               >
                 Close
               </button>
             </div>
             <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
               {cartItems.length === 0 ? (
-                <p className="py-12 text-center text-sm text-zinc-400">Your bag is empty.</p>
+                <p className="py-12 text-center text-sm font-medium text-black/45">Your bag is empty.</p>
               ) : (
                 cartItems.map((item) => {
                   const key = item.variant_key ?? buildVariantKey(
@@ -1031,19 +1030,19 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                     item.selected_color ?? null
                   );
                   return (
-                    <div key={key} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-900">
+                    <div key={key} className="flex items-center gap-3 rounded-2xl border border-black/[0.07] bg-white p-3 shadow-sm">
+                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#efede7]">
                         {item.image && <img src={item.image} alt={item.title} className="h-full w-full object-cover" />}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold">{item.title}</p>
-                        <p className="mt-1 text-xs text-zinc-400">Qty {item.quantity} · ₹{(item.price_inr * item.quantity).toLocaleString('en-IN')}</p>
+                        <p className="truncate text-sm font-bold">{item.title}</p>
+                        <p className="mt-1 text-xs font-medium text-black/45">Qty {item.quantity} · ₹{(item.price_inr * item.quantity).toLocaleString('en-IN')}</p>
                         <div className="mt-2 inline-flex items-center gap-2">
                           <button
                             type="button"
                             aria-label={`Decrease ${item.title} quantity`}
                             onClick={() => updateCartLineQuantity(key, -1)}
-                            className="rounded-lg border border-white/10 bg-zinc-950 p-1 text-zinc-300 hover:border-white/25"
+                            className="rounded-lg border border-black/10 bg-[#f7f6f2] p-1 text-black/60 hover:border-violet-300 hover:text-violet-800"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
@@ -1052,7 +1051,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                             type="button"
                             aria-label={`Increase ${item.title} quantity`}
                             onClick={() => updateCartLineQuantity(key, 1)}
-                            className="rounded-lg border border-white/10 bg-zinc-950 p-1 text-zinc-300 hover:border-white/25"
+                            className="rounded-lg border border-black/10 bg-[#f7f6f2] p-1 text-black/60 hover:border-violet-300 hover:text-violet-800"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
@@ -1061,7 +1060,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                       <button
                         type="button"
                         onClick={() => removeCartLine(key)}
-                        className="text-xs text-zinc-400 hover:text-white"
+                        className="text-xs font-semibold text-black/40 hover:text-rose-700"
                       >
                         Remove
                       </button>
@@ -1070,7 +1069,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                 })
               )}
             </div>
-            <div className="space-y-3 border-t border-white/10 p-5">
+            <div className="space-y-3 border-t border-black/[0.08] bg-white p-5">
               <div className="flex justify-between text-sm font-semibold">
                 <span>Subtotal</span>
                 <span>₹{cartItems.reduce((sum, item) => sum + item.price_inr * item.quantity, 0).toLocaleString('en-IN')}</span>
@@ -1082,7 +1081,7 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
                   window.localStorage.setItem(OPEN_CHECKOUT_KEY, '1');
                   router.push('/?checkout=1');
                 }}
-                className="w-full rounded-2xl bg-indigo-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-2xl bg-[#171817] px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Continue to checkout
               </button>

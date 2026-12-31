@@ -17,6 +17,10 @@ export type OrderRecord = {
   payment_status?: string | null;
   provider_payment_id?: string | null;
   tracking_code?: string | null;
+  driver_latitude?: number | null;
+  driver_longitude?: number | null;
+  driver_accuracy_m?: number | null;
+  driver_location_updated_at?: string | null;
   customer_name?: string | null;
   shipping_address?: string | null;
   city?: string | null;

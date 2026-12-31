@@ -91,6 +91,7 @@ export default function StorefrontClient({ initialProducts }: Props) {
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const highlightsVideoRef = useRef<HTMLVideoElement>(null);
+  const highlightsTrackRef = useRef<HTMLDivElement>(null);
   const [highlightsVideoPlaying, setHighlightsVideoPlaying] = useState(false);
 
   useEffect(() => {
@@ -479,11 +480,15 @@ export default function StorefrontClient({ initialProducts }: Props) {
         <section id="highlights" aria-labelledby="highlights-title" className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-7 sm:pb-20 lg:px-10">
           <div className="mb-5 flex items-end justify-between gap-4 sm:mb-7">
             <div><p className="text-[10px] font-black uppercase tracking-[0.22em] text-violet-700">A little more Shubyte</p><h2 id="highlights-title" className="mt-2 text-3xl font-black tracking-[-0.06em] sm:text-4xl">The Shubyte <span className="text-black/30">highlights.</span></h2></div>
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-black/40 sm:text-xs"><span className="sm:hidden">Swipe to explore</span><span className="hidden sm:inline">A few good reasons to browse</span><ChevronRight className="h-4 w-4 sm:hidden" /></span>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="hidden text-[11px] font-semibold text-black/40 sm:inline">Swipe to explore</span>
+              <button type="button" aria-label="Previous highlight" onClick={() => highlightsTrackRef.current?.scrollBy({ left: -(highlightsTrackRef.current?.clientWidth ?? 0), behavior: 'smooth' })} className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/75 text-black/55 transition hover:border-violet-300 hover:text-violet-700"><ChevronLeft className="h-4 w-4" /></button>
+              <button type="button" aria-label="Next highlight" onClick={() => highlightsTrackRef.current?.scrollBy({ left: highlightsTrackRef.current?.clientWidth ?? 0, behavior: 'smooth' })} className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/75 text-black/55 transition hover:border-violet-300 hover:text-violet-700"><ChevronRight className="h-4 w-4" /></button>
+            </div>
           </div>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,1fr)] lg:items-stretch lg:gap-6">
             <div className="relative mx-auto w-[min(62vw,220px)] overflow-hidden rounded-[1.8rem] border border-black/[0.07] bg-[#171817] shadow-[0_20px_55px_-30px_rgba(38,32,53,0.4)] lg:mx-0 lg:w-full lg:max-w-[300px] lg:justify-self-center">
-              <video ref={highlightsVideoRef} onPlay={() => setHighlightsVideoPlaying(true)} onPause={() => setHighlightsVideoPlaying(false)} className="aspect-[9/16] h-full w-full object-cover" muted loop playsInline preload="none" aria-label="Introductory video about Shubyte">
+              <video suppressHydrationWarning ref={highlightsVideoRef} onPlay={() => setHighlightsVideoPlaying(true)} onPause={() => setHighlightsVideoPlaying(false)} className="aspect-[9/16] h-full w-full object-cover" muted loop playsInline preload="none" aria-label="Introductory video about Shubyte">
                 <source src={HIGHLIGHTS_VIDEO_URL} type="video/mp4" />
                 Your browser does not support the video player.
               </video>
@@ -496,9 +501,9 @@ export default function StorefrontClient({ initialProducts }: Props) {
                 {highlightsVideoPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               </button>
             </div>
-            <div className="mx-auto flex w-full max-w-[350px] snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 md:mx-0 md:max-w-none md:grid md:grid-cols-2 md:overflow-visible lg:grid-cols-4 lg:gap-6 lg:pb-1">
-              {storeHighlights.map(({ number, title, description, image, alt, icon: Icon }) => <Link href="#catalog-grid" key={number} className={`relative flex aspect-[9/16] w-full max-w-[350px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.7rem] border border-black/[0.07] shadow-[0_12px_34px_rgba(25,23,30,0.12)] transition-transform duration-300 hover:-translate-y-1 md:max-w-none md:w-auto lg:rounded-[2rem] ${image ? 'bg-[#111827]' : 'bg-white/80 p-6 sm:p-7 lg:p-8'}`}>
-                {image ? <img src={image} alt={alt ?? title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : <><div className="flex items-center justify-between"><span className="font-mono text-[10px] font-bold tracking-widest text-violet-500">{number}</span><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-100 text-violet-700"><Icon className="h-4 w-4" /></span></div><div className="mt-auto pt-8"><h3 className="text-lg font-black leading-tight tracking-[-0.03em] sm:text-xl">{title}</h3><p className="mt-2 text-xs leading-5 text-black/50 sm:text-sm sm:leading-6">{description}</p></div></>}
+            <div ref={highlightsTrackRef} className="mx-auto flex w-full max-w-[350px] snap-x snap-mandatory gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:max-w-[724px] md:gap-6">
+              {storeHighlights.map(({ number, title, description, image, alt, icon: Icon }) => <Link href="#catalog-grid" key={number} className={`relative flex aspect-[9/16] w-full max-w-[350px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.7rem] border border-black/[0.07] shadow-[0_12px_34px_rgba(25,23,30,0.12)] transition-transform duration-300 hover:-translate-y-1 md:w-[calc(50%-0.75rem)] lg:rounded-[2rem] ${image ? 'bg-[#111827]' : 'bg-white/80 p-6 sm:p-7 lg:p-8'}`}>
+                {image ? <img src={image} alt={alt ?? title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" /> : <><div className="flex items-center justify-between"><span className="font-mono text-[10px] font-bold tracking-widest text-violet-500">{number}</span><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-100 text-violet-700"><Icon className="h-4 w-4" /></span></div><div className="mt-auto pt-8"><h3 className="text-lg font-black leading-tight tracking-[-0.03em] sm:text-xl">{title}</h3><p className="mt-2 text-xs leading-5 text-black/50 sm:text-sm sm:leading-6">{description}</p></div></>}
               </Link>)}
             </div>
           </div>

@@ -349,6 +349,15 @@ function OrdersContent() {
               const activeStepIndex = TRACKING_STEPS.findIndex((step) => step.key === statusKey);
               const progress = activeStepIndex < 0 ? 0 : activeStepIndex / (TRACKING_STEPS.length - 1) * 100;
               const createdAt = new Date(order.created_at);
+              const hasDriverLocation = statusKey === 'out_for_delivery' &&
+                typeof order.driver_latitude === 'number' &&
+                typeof order.driver_longitude === 'number';
+              const driverLatitude = hasDriverLocation ? order.driver_latitude! : 0;
+              const driverLongitude = hasDriverLocation ? order.driver_longitude! : 0;
+              const mapDelta = 0.012;
+              const liveMapUrl = hasDriverLocation
+                ? `https://www.openstreetmap.org/export/embed.html?bbox=${driverLongitude - mapDelta}%2C${driverLatitude - mapDelta}%2C${driverLongitude + mapDelta}%2C${driverLatitude + mapDelta}&layer=mapnik&marker=${driverLatitude}%2C${driverLongitude}`
+                : null;
 
               return (
                 <motion.article key={order.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8, scale: 0.99 }} transition={{ duration: 0.3, ease: 'easeOut' }} className={`overflow-hidden rounded-[1.7rem] border bg-white shadow-[0_16px_40px_-34px_rgba(23,24,23,0.38)] transition ${isHighlighted ? 'border-violet-300 ring-4 ring-violet-500/[0.07]' : 'border-black/[0.07] hover:border-black/15'}`}>
@@ -414,6 +423,23 @@ function OrdersContent() {
                       </div>
                     )}
                   </div>
+
+                  {statusKey === 'out_for_delivery' && (
+                    <div className="border-t border-black/[0.06] bg-white px-4 py-4 sm:px-5">
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2"><MapPin className="h-4 w-4 text-violet-700" /><p className="text-[10px] font-black uppercase tracking-[0.16em] text-black/45">Live delivery location</p></div>
+                        {order.driver_location_updated_at && <span className="text-[10px] font-semibold text-black/40">Updated {new Date(order.driver_location_updated_at).toLocaleTimeString()}</span>}
+                      </div>
+                      {liveMapUrl ? (
+                        <>
+                          <iframe title={`Live delivery location for order ${order.order_code}`} src={liveMapUrl} loading="lazy" referrerPolicy="no-referrer" className="h-52 w-full rounded-2xl border border-black/[0.07] bg-[#f4f3ef] sm:h-60" />
+                          <a href={`https://www.openstreetmap.org/?mlat=${driverLatitude}&mlon=${driverLongitude}#map=16/${driverLatitude}/${driverLongitude}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-violet-700 hover:text-violet-900">Open map <ArrowUpRight className="h-3 w-3" /></a>
+                        </>
+                      ) : (
+                        <div className="flex min-h-24 items-center gap-3 rounded-2xl border border-dashed border-violet-200 bg-violet-50/60 px-4 py-3 text-xs leading-5 text-black/50"><MapPin className="h-4 w-4 shrink-0 text-violet-600" />Waiting for the delivery person to start sharing their GPS location.</div>
+                      )}
+                    </div>
+                  )}
 
                   <AnimatePresence initial={false}>
                     {isExpanded && (

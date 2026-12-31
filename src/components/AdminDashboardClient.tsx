@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ClipboardList,
   IndianRupee,
+  LocateFixed,
   Loader2,
   MessageCircle,
   Package,
@@ -52,6 +53,7 @@ type AdminOrder = Order & {
   status?: OrderStatus | string | null;
   tracking_code?: string | null;
   tracking_number?: string | null;
+  driver_tracking_token?: string | null;
   order_code?: string | null;
   payment_method?: string | null;
   customer_name?: string | null;
@@ -1021,6 +1023,26 @@ export default function AdminDashboardClient({
                         </span>
                       )}
                     </div>
+
+                    {currentStatus === 'out_for_delivery' && order.driver_tracking_token && (
+                      <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-violet-400/20 bg-violet-500/[0.07] p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-start gap-2 text-xs text-zinc-300">
+                          <LocateFixed className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" />
+                          <span><strong className="text-white">Driver GPS link</strong><br />Share this private link with the delivery person.</span>
+                        </div>
+                        <div className="flex shrink-0 gap-2 pl-6 sm:pl-0">
+                          <Link href={`/driver/${encodeURIComponent(order.driver_tracking_token)}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/10 bg-zinc-950/60 px-3 py-2 text-[11px] font-bold text-zinc-200 transition hover:border-violet-300/40 hover:text-white">Open</Link>
+                          <button type="button" onClick={() => {
+                            const shareUrl = `${window.location.origin}/driver/${encodeURIComponent(order.driver_tracking_token!)}`;
+                            void navigator.clipboard.writeText(shareUrl).then(() => {
+                              setToast({ type: 'ok', text: `Driver GPS link copied for ${asSafeText(order.order_code) || 'this order'}.` });
+                            }).catch(() => {
+                              setToast({ type: 'err', text: 'Could not copy the driver GPS link.' });
+                            });
+                          }} className="rounded-full bg-violet-500 px-3 py-2 text-[11px] font-bold text-white transition hover:bg-violet-400">Copy link</button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })

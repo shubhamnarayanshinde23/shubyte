@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shubyte-public-v1';
+const CACHE_NAME = 'shubyte-public-v2';
 const OFFLINE_PAGE = '/offline.html';
 const MAX_DOCUMENTS = 30;
 
@@ -65,9 +65,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache same-origin build assets and public images for repeat and offline visits.
-  const isStaticAsset = url.pathname.startsWith('/_next/static/') || /\.(?:css|js|woff2?|png|jpe?g|webp|avif|svg|ico)$/i.test(url.pathname);
-  if (isStaticAsset) {
+  // Always check for current Next.js chunks first so fresh HTML cannot pair with stale JS.
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch {
+        return (await cache.match(request)) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Cache public images and other same-origin assets for repeat and offline visits.
+  const isPublicAsset = /\.(?:css|js|woff2?|png|jpe?g|webp|avif|svg|ico)$/i.test(url.pathname);
+  if (isPublicAsset) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);

@@ -223,6 +223,18 @@ export async function PATCH(req: Request) {
       tracking_code === null ? null : tracking_code.trim() || null;
   }
 
+  if (nextStatus === 'out_for_delivery' && !existingOrder.driver_tracking_token) {
+    updateFields.driver_tracking_token = crypto.randomUUID();
+  }
+
+  if (nextStatus !== undefined && nextStatus !== 'out_for_delivery') {
+    updateFields.driver_tracking_token = null;
+    updateFields.driver_latitude = null;
+    updateFields.driver_longitude = null;
+    updateFields.driver_accuracy_m = null;
+    updateFields.driver_location_updated_at = null;
+  }
+
   let orderQuery = guard.supabase
     .from('orders')
     .update(updateFields)

@@ -45,6 +45,11 @@ export interface Order {
   courier_name: string | null;
   tracking_number: string | null;
   tracking_url: string | null;
+  driver_tracking_token?: string | null;
+  driver_latitude?: number | null;
+  driver_longitude?: number | null;
+  driver_accuracy_m?: number | null;
+  driver_location_updated_at?: string | null;
   created_at: string;
   updated_at: string;
 }
