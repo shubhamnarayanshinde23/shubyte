@@ -79,16 +79,24 @@ export default function ProfileClient({ initialProfile }: Props) {
         ? normalizedPhone.slice(2)
         : normalizedPhone;
     const normalizedPincode = pincode.trim();
+    const normalizedAddress = shippingAddress.trim();
 
+    if (!normalizedEmail || !normalizedPhone || !normalizedPincode || !normalizedAddress) {
+      setNotice({
+        type: 'err',
+        text: 'Email, mobile number, PIN code, and shipping address are required.',
+      });
+      return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       setNotice({ type: 'err', text: 'Enter a valid email address, such as you@example.com.' });
       return;
     }
-    if (normalizedPhone && !/^[6-9]\d{9}$/.test(localPhone)) {
+    if (!/^[6-9]\d{9}$/.test(localPhone)) {
       setNotice({ type: 'err', text: 'Enter a valid 10-digit Indian mobile number, optionally starting with +91.' });
       return;
     }
-    if (normalizedPincode && !/^\d{6}$/.test(normalizedPincode)) {
+    if (!/^\d{6}$/.test(normalizedPincode)) {
       setNotice({ type: 'err', text: 'Enter a valid 6-digit Indian PIN code.' });
       return;
     }
@@ -104,7 +112,7 @@ export default function ProfileClient({ initialProfile }: Props) {
         .update({
           full_name: fullName.trim() || null,
           phone: phone.trim() || null,
-          shipping_address: shippingAddress.trim() || null,
+          shipping_address: normalizedAddress,
           city: city.trim() || null,
           pincode: pincode.trim() || null,
           updated_at: new Date().toISOString(),
@@ -303,6 +311,7 @@ export default function ProfileClient({ initialProfile }: Props) {
               <input
                 type="tel"
                 inputMode="tel"
+                required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="9876543210"
@@ -340,6 +349,7 @@ export default function ProfileClient({ initialProfile }: Props) {
               <div>
                 <label className="mb-1.5 block text-xs text-zinc-400">Street Address</label>
                 <input
+                  required
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
                   placeholder="House / Flat, Street, Landmark"
@@ -360,6 +370,7 @@ export default function ProfileClient({ initialProfile }: Props) {
                 <div>
                   <label className="mb-1.5 block text-xs text-zinc-400">PIN Code</label>
                   <input
+                    required
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
                     placeholder="580020"
