@@ -69,11 +69,33 @@ export default function ProfileClient({ initialProfile }: Props) {
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     setNotice(null);
 
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedPhone = phone.trim().replace(/[\s()-]/g, '');
+    const localPhone = normalizedPhone.startsWith('+91')
+      ? normalizedPhone.slice(3)
+      : normalizedPhone.length === 12 && normalizedPhone.startsWith('91')
+        ? normalizedPhone.slice(2)
+        : normalizedPhone;
+    const normalizedPincode = pincode.trim();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setNotice({ type: 'err', text: 'Enter a valid email address, such as you@example.com.' });
+      return;
+    }
+    if (normalizedPhone && !/^[6-9]\d{9}$/.test(localPhone)) {
+      setNotice({ type: 'err', text: 'Enter a valid 10-digit Indian mobile number, optionally starting with +91.' });
+      return;
+    }
+    if (normalizedPincode && !/^\d{6}$/.test(normalizedPincode)) {
+      setNotice({ type: 'err', text: 'Enter a valid 6-digit Indian PIN code.' });
+      return;
+    }
+
+    setSaving(true);
+
     try {
-      const normalizedEmail = email.trim().toLowerCase();
       const emailChanged =
         normalizedEmail !== initialProfile.email.trim().toLowerCase();
 
@@ -92,10 +114,6 @@ export default function ProfileClient({ initialProfile }: Props) {
       if (profileError) throw profileError;
 
       if (emailChanged) {
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-          throw new Error('Please enter a valid email address.');
-        }
-
         const { error: authError } = await supabase.auth.updateUser({
           email: normalizedEmail,
         });
@@ -284,9 +302,11 @@ export default function ProfileClient({ initialProfile }: Props) {
               </label>
               <input
                 type="tel"
+                inputMode="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="9876543210"
+                autoComplete="tel-national"
                 className="w-full rounded-xl border border-white/10 bg-zinc-950/80 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-indigo-400"
               />
             </div>
@@ -302,6 +322,7 @@ export default function ProfileClient({ initialProfile }: Props) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
               className="w-full rounded-xl border border-white/10 bg-zinc-950/80 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-indigo-400"
             />
             <p className="mt-1.5 text-[11px] text-zinc-500">
@@ -342,6 +363,9 @@ export default function ProfileClient({ initialProfile }: Props) {
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
                     placeholder="580020"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    maxLength={6}
                     className="w-full rounded-xl border border-white/10 bg-zinc-950/80 px-3.5 py-2.5 text-sm font-mono text-white outline-none transition focus:border-indigo-400"
                   />
                 </div>
