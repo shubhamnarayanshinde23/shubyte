@@ -18,7 +18,6 @@ import {
   MessageCircle,
   CheckCircle2,
   Loader2,
-  type LucideIcon,
   ArrowUpRight,
   SlidersHorizontal,
   Zap,
@@ -42,21 +41,6 @@ const OPEN_CHECKOUT_KEY = 'shubyte_open_checkout_v1';
 const HERO_ROTATION_MS = 30_000;
 // Public files are served from the site root, so this maps to public/videos/shubyteintro.mp4.
 const HIGHLIGHTS_VIDEO_URL = '/videos/shubyteintro.mp4';
-
-const storeHighlights: {
-  number: string;
-  title: string;
-  description?: string;
-  image?: string;
-  alt?: string;
-  icon: LucideIcon;
-}[] = [
-  { number: '01', title: 'New arrivals', image: '/assets/shubyte_new_arrivals.png', alt: 'Shubyte new arrivals: discover the latest in tech and lifestyle', icon: Sparkles },
-  { number: '02', title: 'Seasonal trends', image: '/assets/shubyte_seasonal_trends_offer.png', alt: 'Shubyte seasonal trends and offers', icon: Zap },
-  { number: '03', title: 'Best deals', image: '/assets/shubyte_best_deals_offers.png', alt: 'Shubyte best deals and offers', icon: ShoppingBag },
-  { number: '04', title: 'Deals of the day', image: '/assets/shubyte_deals_of_the_day.png', alt: 'Shubyte deals of the day', icon: Package },
-  // { number: '05', title: 'A smoother checkout', description: 'Simple checkout with secure payment options.', icon: ShieldCheck },
-];
 
 function readCart(): OrderItem[] {
   if (typeof window === 'undefined') return [];
@@ -91,7 +75,6 @@ export default function StorefrontClient({ initialProducts }: Props) {
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const highlightsVideoRef = useRef<HTMLVideoElement>(null);
-  const highlightsTrackRef = useRef<HTMLDivElement>(null);
   const [highlightsVideoPlaying, setHighlightsVideoPlaying] = useState(false);
 
   useEffect(() => {
@@ -478,34 +461,46 @@ export default function StorefrontClient({ initialProducts }: Props) {
         </section>
 
         <section id="highlights" aria-labelledby="highlights-title" className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-7 sm:pb-20 lg:px-10">
-          <div className="mb-5 flex items-end justify-between gap-4 sm:mb-7">
-            <div><p className="text-[10px] font-black uppercase tracking-[0.22em] text-violet-700">A little more Shubyte</p><h2 id="highlights-title" className="mt-2 text-3xl font-black tracking-[-0.06em] sm:text-4xl">The Shubyte <span className="text-black/30">highlights.</span></h2></div>
-            <div className="flex shrink-0 items-center gap-2">
-              <span className="hidden text-[11px] font-semibold text-black/40 sm:inline">Swipe to explore</span>
-              <button type="button" aria-label="Previous highlight" onClick={() => highlightsTrackRef.current?.scrollBy({ left: -(highlightsTrackRef.current?.clientWidth ?? 0), behavior: 'smooth' })} className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/75 text-black/55 transition hover:border-violet-300 hover:text-violet-700"><ChevronLeft className="h-4 w-4" /></button>
-              <button type="button" aria-label="Next highlight" onClick={() => highlightsTrackRef.current?.scrollBy({ left: highlightsTrackRef.current?.clientWidth ?? 0, behavior: 'smooth' })} className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/75 text-black/55 transition hover:border-violet-300 hover:text-violet-700"><ChevronRight className="h-4 w-4" /></button>
+          <div className="mb-5 sm:mb-7">
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-violet-700">A little more Shubyte</p>
+            <h2 id="highlights-title" className="mt-2 text-3xl font-black tracking-[-0.06em] sm:text-4xl">The Shubyte <span className="text-black/30">highlights.</span></h2>
+          </div>
+
+          <div className="relative px-1 pb-5 sm:px-3 sm:pb-7 lg:mx-auto lg:w-4/5 lg:px-0">
+            <div className="absolute bottom-0 left-[12%] right-[12%] h-7 rounded-b-[1.5rem] bg-gradient-to-b from-[#34343b] to-[#17171b] shadow-xl sm:left-[18%] sm:right-[18%] sm:h-9" />
+            <div className="relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-gradient-to-b from-[#303039] to-[#17171d] p-2.5 shadow-[0_28px_70px_-30px_rgba(18,16,28,0.55)] sm:rounded-[2rem] sm:p-4">
+              <div className="mb-2 flex items-center justify-between px-1.5 sm:mb-3 sm:px-2">
+                <span className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.2em] text-white/65 sm:text-[10px]"><span className="flex h-5 w-5 items-center justify-center rounded-md bg-violet-500 text-[9px] text-white sm:h-6 sm:w-6">S</span>Shubyte TV <span className="hidden text-white/30 sm:inline">·</span><span className="hidden text-white/40 sm:inline">Shop the moment</span></span>
+                <span className="flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-[0.18em] text-white/40 sm:text-[9px]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-400" />On air</span>
+              </div>
+              <div className="relative overflow-hidden rounded-[1rem] bg-black ring-1 ring-white/10 sm:rounded-[1.25rem]">
+                <video suppressHydrationWarning ref={highlightsVideoRef} onPlay={() => setHighlightsVideoPlaying(true)} onPause={() => setHighlightsVideoPlaying(false)} className="aspect-video w-full object-cover" muted loop playsInline preload="none" aria-label="Introductory video about Shubyte">
+                  <source src={HIGHLIGHTS_VIDEO_URL} type="video/mp4" />
+                  Your browser does not support the video player.
+                </video>
+                <button type="button" aria-label={highlightsVideoPlaying ? 'Pause introductory video' : 'Play introductory video'} onClick={() => {
+                  const video = highlightsVideoRef.current;
+                  if (!video) return;
+                  if (video.paused) void video.play();
+                  else video.pause();
+                }} className="absolute bottom-2.5 right-2.5 flex h-10 w-10 items-center justify-center rounded-full border border-white/50 bg-black/55 text-white shadow-lg backdrop-blur transition hover:scale-105 hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:bottom-4 sm:right-4 sm:h-12 sm:w-12">
+                  {highlightsVideoPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                </button>
+              </div>
+              <div className="mt-2 flex items-center justify-between px-1.5 sm:mt-3 sm:px-2">
+                <span className="text-[8px] font-bold uppercase tracking-[0.18em] text-white/30 sm:text-[9px]">Good finds. Great stories.</span>
+                <span aria-hidden="true" className="flex items-center gap-1"><i className="h-1 w-1 rounded-full bg-white/20" /><i className="h-1 w-1 rounded-full bg-white/20" /><i className="h-1 w-1 rounded-full bg-white/20" /><i className="h-1 w-1 rounded-full bg-white/20" /><i className="ml-2 h-2 w-2 rounded-full bg-lime-300 shadow-[0_0_10px_rgba(190,242,100,0.7)]" /></span>
+              </div>
             </div>
           </div>
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,1fr)] lg:items-stretch lg:gap-6">
-            <div className="relative mx-auto w-[min(62vw,220px)] overflow-hidden rounded-[1.8rem] border border-black/[0.07] bg-[#171817] shadow-[0_20px_55px_-30px_rgba(38,32,53,0.4)] lg:mx-0 lg:w-full lg:max-w-[300px] lg:justify-self-center">
-              <video suppressHydrationWarning ref={highlightsVideoRef} onPlay={() => setHighlightsVideoPlaying(true)} onPause={() => setHighlightsVideoPlaying(false)} className="aspect-[9/16] h-full w-full object-cover" muted loop playsInline preload="none" aria-label="Introductory video about Shubyte">
-                <source src={HIGHLIGHTS_VIDEO_URL} type="video/mp4" />
-                Your browser does not support the video player.
-              </video>
-              <button type="button" aria-label={highlightsVideoPlaying ? 'Pause introductory video' : 'Play introductory video'} onClick={() => {
-                const video = highlightsVideoRef.current;
-                if (!video) return;
-                if (video.paused) void video.play();
-                else video.pause();
-              }} className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-black/55 text-white shadow-lg backdrop-blur transition hover:scale-105 hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                {highlightsVideoPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-              </button>
-            </div>
-            <div ref={highlightsTrackRef} className="mx-auto flex w-full max-w-[350px] snap-x snap-mandatory gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:max-w-[724px] md:gap-6">
-              {storeHighlights.map(({ number, title, description, image, alt, icon: Icon }) => <Link href="#catalog-grid" key={number} className={`relative flex aspect-[9/16] w-full max-w-[350px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.7rem] border border-black/[0.07] shadow-[0_12px_34px_rgba(25,23,30,0.12)] transition-transform duration-300 hover:-translate-y-1 md:w-[calc(50%-0.75rem)] lg:rounded-[2rem] ${image ? 'bg-[#111827]' : 'bg-white/80 p-6 sm:p-7 lg:p-8'}`}>
-                {image ? <img src={image} alt={alt ?? title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" /> : <><div className="flex items-center justify-between"><span className="font-mono text-[10px] font-bold tracking-widest text-violet-500">{number}</span><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-100 text-violet-700"><Icon className="h-4 w-4" /></span></div><div className="mt-auto pt-8"><h3 className="text-lg font-black leading-tight tracking-[-0.03em] sm:text-xl">{title}</h3><p className="mt-2 text-xs leading-5 text-black/50 sm:text-sm sm:leading-6">{description}</p></div></>}
-              </Link>)}
-            </div>
+
+          <div aria-label="Why shop with Shubyte" className="mt-5 flex items-center gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-7 lg:justify-center">
+            {[
+              { title: '100% genuine products', icon: CheckCircle2, visual: '/assets/features/genuine-products.svg', tone: 'border-violet-200 bg-violet-100/80 text-violet-950', iconTone: 'bg-violet-200 text-violet-800' },
+              { title: 'Free delivery', icon: Package, visual: '/assets/features/free-delivery.svg', tone: 'border-lime-200 bg-lime-100/80 text-lime-950', iconTone: 'bg-lime-200 text-lime-800' },
+              { title: 'Trending products', icon: Sparkles, visual: '/assets/features/trending-products.svg', tone: 'border-sky-200 bg-sky-100/80 text-sky-950', iconTone: 'bg-sky-200 text-sky-800' },
+              { title: 'Secure, hassle-free shopping', icon: ShieldCheck, visual: '/assets/features/secure-shopping.svg', tone: 'border-amber-200 bg-amber-100/80 text-amber-950', iconTone: 'bg-amber-200 text-amber-800' },
+            ].map(({ title, icon: Icon, visual, tone, iconTone }) => <div key={title} className={`relative flex h-[200px] w-[300px] shrink-0 items-start overflow-hidden rounded-2xl border px-5 py-5 ${tone}`}><div className="relative z-10 flex max-w-[155px] flex-col items-start gap-3"><span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconTone}`}><Icon className="h-5 w-5" /></span><span className="text-sm font-bold leading-5">{title}</span></div><img src={visual} alt="" aria-hidden="true" loading="lazy" decoding="async" className="pointer-events-none absolute -bottom-1 -right-2 h-[145px] w-[160px] object-contain" /></div>)}
           </div>
         </section>
 

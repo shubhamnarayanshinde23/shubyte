@@ -15,7 +15,7 @@ const ORDER_STATUS_VALUES = [
 type OrderStatusValue = (typeof ORDER_STATUS_VALUES)[number];
 
 const ORDERS_SELECT_WITH_PAYMENT =
-  'id, user_id, order_code, status, payment_method, payment_status, provider_order_id, provider_payment_id, tracking_code, driver_latitude, driver_longitude, driver_accuracy_m, driver_location_updated_at, customer_name, customer_email, customer_phone, shipping_address, city, pincode, notes, items, total_inr, created_at, updated_at';
+  'id, user_id, order_code, status, payment_method, payment_status, provider_order_id, provider_payment_id, tracking_code, driver_latitude, driver_longitude, driver_location_updated_at, customer_name, customer_email, customer_phone, shipping_address, city, pincode, notes, items, total_inr, created_at, updated_at';
 
 const ORDERS_SELECT_LEGACY =
   'id, user_id, order_code, status, payment_method, tracking_code, customer_name, customer_email, customer_phone, shipping_address, city, pincode, notes, items, total_inr, created_at, updated_at';
@@ -38,7 +38,6 @@ function isMissingPaymentColumnError(err: { code?: string; message?: string } | 
     msg.includes('provider_payment_id') ||
     msg.includes('driver_latitude') ||
     msg.includes('driver_longitude') ||
-    msg.includes('driver_accuracy_m') ||
     msg.includes('driver_location_updated_at') ||
     msg.includes('schema cache')
   );

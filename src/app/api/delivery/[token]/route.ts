@@ -29,7 +29,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
     const supabase = createServiceClient();
     const { data: order, error } = await supabase
       .from('orders')
-      .select('order_code, status, driver_latitude, driver_longitude, driver_accuracy_m, driver_location_updated_at')
+      .select('order_code, status, driver_latitude, driver_longitude, driver_location_updated_at')
       .eq('driver_tracking_token', token)
       .maybeSingle();
 
@@ -41,7 +41,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
       status: order.status,
       latitude: order.driver_latitude,
       longitude: order.driver_longitude,
-      accuracy: order.driver_accuracy_m,
+      accuracy: null,
       updated_at: order.driver_location_updated_at,
     });
   } catch {
@@ -82,7 +82,6 @@ export async function POST(request: Request, { params }: RouteContext) {
       .update({
         driver_latitude: parsed.data.latitude,
         driver_longitude: parsed.data.longitude,
-        driver_accuracy_m: parsed.data.accuracy ?? null,
         driver_location_updated_at: updatedAt,
         updated_at: updatedAt,
       })
@@ -112,7 +111,6 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
         driver_tracking_token: null,
         driver_latitude: null,
         driver_longitude: null,
-        driver_accuracy_m: null,
         driver_location_updated_at: null,
         updated_at: new Date().toISOString(),
       })

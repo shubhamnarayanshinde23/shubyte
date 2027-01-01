@@ -231,7 +231,6 @@ export async function PATCH(req: Request) {
     updateFields.driver_tracking_token = null;
     updateFields.driver_latitude = null;
     updateFields.driver_longitude = null;
-    updateFields.driver_accuracy_m = null;
     updateFields.driver_location_updated_at = null;
   }
 
